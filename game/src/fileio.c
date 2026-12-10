@@ -76,3 +76,42 @@ UBYTE fileioMakeDir(const char *szPath) {
 	systemUnuse();
 	return isOk;
 }
+
+static UBYTE nameLess(const char *a, const char *b) {
+	while(*a && *a == *b) {
+		++a;
+		++b;
+	}
+	return (UBYTE)*a < (UBYTE)*b;
+}
+
+UBYTE fileioListDir(const char *szPath, char pNames[][16], UBYTE ubMax) {
+	UBYTE ubCount = 0;
+	systemUse();
+	tDir *pDir = dirExists(szPath) ? dirOpen(szPath) : 0;
+	if(pDir) {
+		char szName[32];
+		while(ubCount < ubMax && dirRead(pDir, szName, sizeof(szName))) {
+			UBYTE i = 0;
+			for(; i < 15 && szName[i]; ++i) {
+				pNames[ubCount][i] = szName[i];
+			}
+			pNames[ubCount][i] = '\0';
+			++ubCount;
+		}
+		dirClose(pDir);
+	}
+	systemUnuse();
+	// insertion sort (a few dozen names)
+	for(UBYTE i = 1; i < ubCount; ++i) {
+		char szTmp[16];
+		for(UBYTE c = 0; c < 16; ++c) szTmp[c] = pNames[i][c];
+		UBYTE j = i;
+		while(j && nameLess(szTmp, pNames[j - 1])) {
+			for(UBYTE c = 0; c < 16; ++c) pNames[j][c] = pNames[j - 1][c];
+			--j;
+		}
+		for(UBYTE c = 0; c < 16; ++c) pNames[j][c] = szTmp[c];
+	}
+	return ubCount;
+}

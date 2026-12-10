@@ -22,6 +22,8 @@
 #include "text.h"
 #include "lang.h"
 #include "sfx.h"
+#include "replay.h"
+#include "fileio.h"
 #include <ace/utils/custom.h>
 
 #define MAX_STEPS_PER_FRAME 3
@@ -34,6 +36,13 @@
 
 tJumpSetup g_sJumpSetup;
 tJumpOutcome g_sJumpOutcome;
+tReplay g_sReplayRec;    // the jump being / last recorded
+tReplay g_sReplayPlay;   // playback source (JUMP_CONTROL_REPLAY)
+static UWORD s_uwReplayStep;
+static UBYTE s_isPaused;      // replay: P
+static UBYTE s_ubStepOnce;    // replay paused: right arrow = one step
+static UBYTE s_ubSavedMsg;    // loops showing "saved" / "failed"
+static UBYTE s_isSaveOk;
 static UBYTE s_isSetupReady;
 static UBYTE s_isCreated;     // heavy resources exist (first push)
 // Start light (competitions): red, then green with START_TIME to go
@@ -103,6 +112,13 @@ static void startJump(void) {
 	jumperSetWind(&s_sJumper, &sWind);
 	s_sJumper.sMods = pSet->sMods;
 	s_ubLight = pSet->isTraining ? LIGHT_OFF : LIGHT_RED;
+	s_uwReplayStep = 0;
+	s_isPaused = 0;
+	s_ubSavedMsg = 0;
+	if(pSet->eControl != JUMP_CONTROL_REPLAY) {
+		replayBegin(&g_sReplayRec, pSet, &s_sJumper,
+			pSet->fGateS ? pSet->fGateS : g_pHillGateS[g_ubHill]);
+	}
 	s_ubDsqLoops = 0;
 	s_ubPrevPhase = JP_GATE;
 	s_isPrevPushed = 0;
@@ -453,6 +469,21 @@ static void buildHud(void) {
 		p = textAppend(p, " MIN ");
 		p = textAppendFix1(p, fix16_from_int(s_uwFpsMin10 == 999 ? 0 : s_uwFpsMin10) / 10, 0);
 	}
+	else if(s_ubSavedMsg) {
+		textAppend(p, S(s_isSaveOk ? STR_SAVED : STR_SAVE_FAILED));
+	}
+	else if(g_sJumpSetup.eControl == JUMP_CONTROL_REPLAY) {
+		p = textAppend(p, S(s_isPaused ? STR_REPLAY_PAUSED : STR_REPLAY));
+		p = textAppend(p, "  A");
+		p = textAppendFix1(p, fix16_from_int(jumperFlightAlpha(pJ)) * 360 / ANGLE_FULL, 1);
+		p = textAppend(p, "  H");
+		p = textAppendFix1(p, jumperHeightAboveGround(pJ) > 0 ? jumperHeightAboveGround(pJ) : 0, 0);
+		p = textAppend(p, "  T");
+		textAppendFix1(p, fix16_from_int(pJ->uwTick) / 50, 0);
+	}
+	else if(s_isResults) {
+		textAppend(p, S(STR_RES_SAVE_HINT));
+	}
 	else if(s_isBot) {
 		p = textAppend(p, "AUTO A");
 		p = textAppendFix1(p, fix16_from_int(jumperFlightAlpha(pJ)) * 360 / ANGLE_FULL, 1);
@@ -587,6 +618,25 @@ void gsJumpLoop(void) {
 		s_uwFpsFrames = 0;
 	}
 
+	if(g_sJumpSetup.eControl == JUMP_CONTROL_REPLAY) {
+		// replay controls: P pause, right arrow one step (paused), R restart
+		if(keyUse(KEY_P)) {
+			s_isPaused = !s_isPaused;
+			s_ubHudTick = 99;
+		}
+		if(s_isPaused && keyUse(KEY_RIGHT)) {
+			s_ubStepOnce = 1;
+		}
+		if(keyUse(KEY_R)) {
+			startJump();
+		}
+	}
+	else if(s_isResults && keyUse(KEY_S) && !s_ubSavedMsg) {
+		// S on the results: save the jump to replays/
+		s_isSaveOk = jumpSaveReplay(&g_sReplayRec);
+		s_ubSavedMsg = 1;   // shown until the next jump
+		s_ubHudTick = 99;
+	}
 	tJumpInput sIn;
 	inputPoll(&sIn);
 	if(s_isResults) {
@@ -665,8 +715,20 @@ void gsJumpLoop(void) {
 		sIn.ubPressed |= s_ubPendingPress;
 		s_ubPendingPress = uwSteps ? 0 : sIn.ubPressed;
 		uwT = beamNow();
+		UBYTE isReplay = g_sJumpSetup.eControl == JUMP_CONTROL_REPLAY;
+		if(isReplay) {
+			if(s_isPaused) {
+				uwSteps = s_ubStepOnce;
+				s_ubStepOnce = 0;
+			}
+		}
 		for(UWORD i = 0; i < uwSteps; ++i) {
-			if(!s_isBot) {
+			if(isReplay) {
+				UBYTE ubSpeed = (UBYTE)g_uwGameSpeed;
+				replayGetStep(&g_sReplayPlay, s_uwReplayStep++, &sIn, &ubSpeed);
+				g_uwGameSpeed = ubSpeed;
+			}
+			else if(!s_isBot) {
 				// smoothed balance: a share of the mouse pool every step;
 				// outside the flight the pool is dropped (no stored jerk)
 				if(s_sJumper.ePhase == JP_FLIGHT) {
@@ -676,6 +738,9 @@ void gsJumpLoop(void) {
 					inputLeanReset();
 					sIn.wLean = 0;
 				}
+			}
+			if(!isReplay) {
+				replayRecord(&g_sReplayRec, &sIn, (UBYTE)g_uwGameSpeed);
 			}
 			jumperStep(&s_sJumper, &sIn);
 			jumpSounds();
@@ -694,6 +759,9 @@ void gsJumpLoop(void) {
 				g_sJumpSetup.isWindComp, &s_sScore
 			);
 			sfxPlay(SFX_DING);
+			if(g_sJumpSetup.eControl != JUMP_CONTROL_REPLAY) {
+				replayFinish(&g_sReplayRec, &s_sJumper, s_sScore.fTotal);
+			}
 			s_isResults = 1;
 			tJumpOutcome *pOut = &g_sJumpOutcome;
 			pOut->fDistance = s_sJumper.fDistance;
@@ -855,6 +923,31 @@ void gsJumpLoop(void) {
 			s_uwFpsFrames = 0;
 		}
 	}
+}
+
+// replays/rNNN.rpl, the first free number (1..999)
+UBYTE jumpSaveReplay(const tReplay *pR) {
+	static UBYTE s_pBuf[REPLAY_FILE_MAX];
+	ULONG ulSize = replayEncode(pR, s_pBuf, sizeof(s_pBuf));
+	if(!ulSize || !fileioMakeDir(REPLAY_DIR)) {
+		return 0;
+	}
+	char szPath[32];
+	for(UWORD n = 1; n < 1000; ++n) {
+		jumpReplayPath(szPath, n);
+		if(!fileioExists(szPath)) {
+			return fileioSave(szPath, s_pBuf, ulSize);
+		}
+	}
+	return 0;
+}
+
+void jumpReplayPath(char *szPath, UWORD uwNum) {
+	char *p = textAppend(szPath, REPLAY_DIR "/R");
+	*p++ = '0' + uwNum / 100;
+	*p++ = '0' + (uwNum / 10) % 10;
+	*p++ = '0' + uwNum % 10;
+	textAppend(p, ".RPL");
 }
 
 void jumpRestart(void) {

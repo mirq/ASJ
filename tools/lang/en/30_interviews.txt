@@ -1,0 +1,253 @@
+# Post-jump interviews (en)
+INT_WIN_Q [wrap,max=150] = You won! Did you see that coming?
+INT_WIN_A1 [wrap,max=100] = Honestly, no. I just tried to remember my coach's advice.
+INT_WIN_A2 [wrap,max=100] = Of course. I told the wind this morning who is the boss.
+INT_WIN_A3 [wrap,max=100] = I'm not sure it's me. Can somebody check my passport?
+INT_WIN_R1 [wrap,max=110] = Humble as always. Somewhere, a coach is crying into his tea.
+INT_WIN_R2 [wrap,max=110] = Confidence wins hills. Humility wins sponsors. You'll need both.
+INT_WIN_R3 [wrap,max=110] = Keep the passport, we're keeping the winner.
+INT_PODIUM_Q [wrap,max=150] = A podium finish! How does it feel up there?
+INT_PODIUM_A1 [wrap,max=100] = Great, but I can still improve the landing.
+INT_PODIUM_A2 [wrap,max=100] = Next time I'm taking the top step. I measured it already.
+INT_PODIUM_A3 [wrap,max=100] = Very high. I'm a bit afraid of heights, you know.
+INT_PODIUM_R1 [wrap,max=110] = A sensible answer. Your coach nods so hard his hat falls off.
+INT_PODIUM_R2 [wrap,max=110] = Bold! The top step is nervously checking its paint.
+INT_PODIUM_R3 [wrap,max=110] = A ski jumper afraid of heights. Brilliant, we'll put it on a poster.
+INT_TOP10_Q [wrap,max=150] = Top ten today. Happy with it?
+INT_TOP10_A1 [wrap,max=100] = Yes, a solid jump. Small steps, big hills.
+INT_TOP10_A2 [wrap,max=100] = It was a warm-up. The real show starts next weekend.
+INT_TOP10_A3 [wrap,max=100] = I was fighting for the sausage prize. Tenth gets mustard.
+INT_TOP10_R1 [wrap,max=110] = Solid, sensible, slightly boring. Coaches adore it.
+INT_TOP10_R2 [wrap,max=110] = We'll hold you to that. Loudly. With a megaphone.
+INT_TOP10_R3 [wrap,max=110] = Mustard: the unsung hero of every podium dinner.
+INT_POINTS_Q [wrap,max=150] = You scored World Cup points. What's the plan now?
+INT_POINTS_A1 [wrap,max=100] = Keep working and collect a few more points.
+INT_POINTS_A2 [wrap,max=100] = Points are nice, but I'm here for the whole pizza.
+INT_POINTS_A3 [wrap,max=100] = I will exchange them for tea at the hill. Rates are good.
+INT_POINTS_R1 [wrap,max=110] = Calm and wise. Your coach is ordering a cake.
+INT_POINTS_R2 [wrap,max=110] = Big appetite! Let's hope the hill has enough dough.
+INT_POINTS_R3 [wrap,max=110] = The tea exchange rate is rising. Invest early.
+INT_NO_POINTS_Q [wrap,max=150] = No final round today. What went wrong?
+INT_NO_POINTS_A1 [wrap,max=100] = The timing was off. We'll analyse the video tonight.
+INT_NO_POINTS_A2 [wrap,max=100] = The jury made a mistake. The hill was a bit crooked.
+INT_NO_POINTS_A3 [wrap,max=100] = My skis wanted a day off and didn't tell me.
+INT_NO_POINTS_R1 [wrap,max=110] = Honest and professional. The video will be gentle.
+INT_NO_POINTS_R2 [wrap,max=110] = Blaming the hill? It never answers back, so you may be right.
+INT_NO_POINTS_R3 [wrap,max=110] = Skis on strike. We'll ask their union for comment.
+INT_FALL_Q [wrap,max=150] = That was a scary fall! Are you all right?
+INT_FALL_A1 [wrap,max=100] = Yes, thank you. The landing was just too ambitious.
+INT_FALL_A2 [wrap,max=100] = It was a new landing style. I call it the Snowplough.
+INT_FALL_A3 [wrap,max=100] = I wanted to inspect the snow quality from close up.
+INT_FALL_R1 [wrap,max=110] = Phew. Please land on your feet next time. We like those.
+INT_FALL_R2 [wrap,max=110] = A new style! The judges are still looking for the score card.
+INT_FALL_R3 [wrap,max=110] = Snow report: cold, white, wet. Thank you, correspondent.
+INT_HILL_RECORD_Q [wrap,max=150] = A new hill record! How are you?
+INT_HILL_RECORD_A1 [wrap,max=100] = Lucky with the conditions, and thankful to the team.
+INT_HILL_RECORD_A2 [wrap,max=100] = Records are made to be beaten. Starting with this one.
+INT_HILL_RECORD_A3 [wrap,max=100] = I only wanted to land near the sausage stand.
+INT_HILL_RECORD_R1 [wrap,max=110] = So modest! Even the hill is blushing.
+INT_HILL_RECORD_R2 [wrap,max=110] = Next week the hill will have a bigger number to fear.
+INT_HILL_RECORD_R3 [wrap,max=110] = The sausage stand has been informed. The mustard is ready.
+INT_PERSONAL_BEST_Q [wrap,max=150] = A new personal best! What did you change?
+INT_PERSONAL_BEST_A1 [wrap,max=100] = Small technical details and a lot of patience.
+INT_PERSONAL_BEST_A2 [wrap,max=100] = Nothing. I just stopped being scared of the wind.
+INT_PERSONAL_BEST_A3 [wrap,max=100] = I've started to talk to my skis. They talk back.
+INT_PERSONAL_BEST_R1 [wrap,max=110] = Patience: the least glamorous superpower.
+INT_PERSONAL_BEST_R2 [wrap,max=110] = Fearless! The wind is writing you a complaint.
+INT_PERSONAL_BEST_R3 [wrap,max=110] = Skis that talk back. Please ask them about the weather.
+INT_FIRST_WC_Q [wrap,max=150] = Your first World Cup start! Nervous?
+INT_FIRST_WC_A1 [wrap,max=100] = A little. I'll just try to enjoy it.
+INT_FIRST_WC_A2 [wrap,max=100] = Not at all. The hill should be nervous.
+INT_FIRST_WC_A3 [wrap,max=100] = My knees are nervous. The rest of me is calm.
+INT_FIRST_WC_R1 [wrap,max=110] = Enjoy it. And don't forget to land.
+INT_FIRST_WC_R2 [wrap,max=110] = The hill is already shaking. Good start.
+INT_FIRST_WC_R3 [wrap,max=110] = Knees: the original early-warning system.
+INT_FIRST_POINTS_Q [wrap,max=150] = First World Cup points! Tell us everything.
+INT_FIRST_POINTS_A1 [wrap,max=100] = I can't believe it. Thanks to my coach and my family.
+INT_FIRST_POINTS_A2 [wrap,max=100] = Finally! The points were hiding. I found them.
+INT_FIRST_POINTS_A3 [wrap,max=100] = Mum will frame the results sheet. And the sausage.
+INT_FIRST_POINTS_R1 [wrap,max=110] = Lovely. Please save some thanks for the hill crew.
+INT_FIRST_POINTS_R2 [wrap,max=110] = Hide and seek champion! Now find the other thirty.
+INT_FIRST_POINTS_R3 [wrap,max=110] = A framed sausage. The museum is on the phone.
+INT_FIRST_WIN_Q [wrap,max=150] = Your first win! What is going through your head?
+INT_FIRST_WIN_A1 [wrap,max=100] = I'm speechless. Thank you to everybody.
+INT_FIRST_WIN_A2 [wrap,max=100] = That the trophy needs a bigger shelf.
+INT_FIRST_WIN_A3 [wrap,max=100] = I want to know who forgot to stop me.
+INT_FIRST_WIN_R1 [wrap,max=110] = Speechless and polite. Mum will be proud.
+INT_FIRST_WIN_R2 [wrap,max=110] = Somebody call a carpenter. We're building shelves.
+INT_FIRST_WIN_R3 [wrap,max=110] = Nobody forgot. You were just in a hurry.
+INT_DSQ_SUIT_Q [wrap,max=150] = You were disqualified at the suit control. What happened?
+INT_DSQ_SUIT_A1 [wrap,max=100] = The suit was too big. My fault, I'll check it better.
+INT_DSQ_SUIT_A2 [wrap,max=100] = Two centimetres! The jury needs better glasses.
+INT_DSQ_SUIT_A3 [wrap,max=100] = I had a big lunch. The suit grew with me.
+INT_DSQ_SUIT_R1 [wrap,max=110] = Professional, and painful. The tape measure is not sorry.
+INT_DSQ_SUIT_R2 [wrap,max=110] = The glasses are fine. The tape measure never lies.
+INT_DSQ_SUIT_R3 [wrap,max=110] = A suit with an appetite. The sausage is a suspect.
+INT_DSQ_START_Q [wrap,max=150] = You missed your start time after the green light. Why?
+INT_DSQ_START_A1 [wrap,max=100] = I lost concentration. It won't happen again.
+INT_DSQ_START_A2 [wrap,max=100] = I was waiting for a better wind. It was my right.
+INT_DSQ_START_A3 [wrap,max=100] = I was admiring the view. It's a nice hill.
+INT_DSQ_START_R1 [wrap,max=110] = Honest and short. The clock accepts your apology.
+INT_DSQ_START_R2 [wrap,max=110] = Tactical waiting is allowed, but the clock disagrees.
+INT_DSQ_START_R3 [wrap,max=110] = The view is lovely. The stopwatch is not a tourist.
+INT_BAD_WIND_Q [wrap,max=150] = Tailwind again. Bad luck today?
+INT_BAD_WIND_A1 [wrap,max=100] = That's ski jumping. We take what the wind gives.
+INT_BAD_WIND_A2 [wrap,max=100] = The wind has a personal problem with me.
+INT_BAD_WIND_A3 [wrap,max=100] = I called it the wind lottery. I bought a ticket.
+INT_BAD_WIND_R1 [wrap,max=110] = Wise words. Now the wind owes you one.
+INT_BAD_WIND_R2 [wrap,max=110] = A feud with the weather. Bring a flag for the peace talks.
+INT_BAD_WIND_R3 [wrap,max=110] = Buy two tickets, the draw is on Saturday.
+INT_GOOD_WIND_Q [wrap,max=150] = A strong headwind helped you today. Lucky?
+INT_GOOD_WIND_A1 [wrap,max=100] = Partly. But I also had to use it well.
+INT_GOOD_WIND_A2 [wrap,max=100] = Luck? No. I ordered it from the weather service.
+INT_GOOD_WIND_A3 [wrap,max=100] = The wind was blowing my way. I just followed.
+INT_GOOD_WIND_R1 [wrap,max=110] = Fair and honest. The wind is also a little proud.
+INT_GOOD_WIND_R2 [wrap,max=110] = The weather service says: your invoice is in the post.
+INT_GOOD_WIND_R3 [wrap,max=110] = Following the wind. Science calls it "a plan".
+INT_SHORT_JUMP_Q [wrap,max=150] = A very short first jump. What happened?
+INT_SHORT_JUMP_A1 [wrap,max=100] = A mistake at the takeoff. I'll fix it in the next round.
+INT_SHORT_JUMP_A2 [wrap,max=100] = It was a long glide training. A very short one.
+INT_SHORT_JUMP_A3 [wrap,max=100] = I think I landed so I could say hello to the crowd.
+INT_SHORT_JUMP_R1 [wrap,max=110] = Honest. The second round is yours. Fly, don't swim.
+INT_SHORT_JUMP_R2 [wrap,max=110] = A short long-glide. We'll call it "wishful thinking".
+INT_SHORT_JUMP_R3 [wrap,max=110] = The crowd waved back. Now fly the rest of the way.
+INT_LEAD_AFTER_R1_Q [wrap,max=150] = You lead after the first round! What now?
+INT_LEAD_AFTER_R1_A1 [wrap,max=100] = Stay calm and repeat the jump. That's all.
+INT_LEAD_AFTER_R1_A2 [wrap,max=100] = I'll just jump the same way, only more.
+INT_LEAD_AFTER_R1_A3 [wrap,max=100] = I'm going to the toilet. I'll be back after tea.
+INT_LEAD_AFTER_R1_R1 [wrap,max=110] = Calm. Hold that thought. And the tea.
+INT_LEAD_AFTER_R1_R2 [wrap,max=110] = More of the same, but more. A deep strategy.
+INT_LEAD_AFTER_R1_R3 [wrap,max=110] = Quick! The final round starts after one cup.
+INT_LOST_LEAD_Q [wrap,max=150] = You led after round one and finished off the podium. Pain?
+INT_LOST_LEAD_A1 [wrap,max=100] = Yes, but I learned a lot. It will be useful.
+INT_LOST_LEAD_A2 [wrap,max=100] = The second round was just a warm-up for the next race.
+INT_LOST_LEAD_A3 [wrap,max=100] = The hill moved while I was in the air. Look at the replay.
+INT_LOST_LEAD_R1 [wrap,max=110] = Mature. Painfully mature. Have some tea.
+INT_LOST_LEAD_R2 [wrap,max=110] = A warm-up. Of course. The podium was too cold.
+INT_LOST_LEAD_R3 [wrap,max=110] = We checked the replay. The hill stayed. You moved.
+INT_CALLUP_Q [wrap,max=150] = You've been called up to the World Cup team! First reaction?
+INT_CALLUP_A1 [wrap,max=100] = Honoured. I'll work hard and learn from the others.
+INT_CALLUP_A2 [wrap,max=100] = Finally! The Continental Cup was getting too small for me.
+INT_CALLUP_A3 [wrap,max=100] = I need new socks. The big stage needs big socks.
+INT_CALLUP_R1 [wrap,max=110] = Humble and hungry. The best way to arrive.
+INT_CALLUP_R2 [wrap,max=110] = Big words! Now say them to the hill.
+INT_CALLUP_R3 [wrap,max=110] = Socks: the quiet start of every great career.
+INT_DROPPED_Q [wrap,max=150] = You're back in the Continental Cup. How do you feel?
+INT_DROPPED_A1 [wrap,max=100] = Disappointed, but I'll come back stronger.
+INT_DROPPED_A2 [wrap,max=100] = It's only a break. The World Cup will miss me.
+INT_DROPPED_A3 [wrap,max=100] = I've been told it's a promotion in reverse.
+INT_DROPPED_R1 [wrap,max=110] = The right attitude. The comeback starts here.
+INT_DROPPED_R2 [wrap,max=110] = The World Cup is already writing you postcards.
+INT_DROPPED_R3 [wrap,max=110] = A promotion in reverse. Very rare. Frame it.
+INT_TEAM_WIN_Q [wrap,max=150] = Your team won! What's the secret?
+INT_TEAM_WIN_A1 [wrap,max=100] = We trusted each other and the coach.
+INT_TEAM_WIN_A2 [wrap,max=100] = We carried the weaker ones. Mostly me.
+INT_TEAM_WIN_A3 [wrap,max=100] = We all had the same sausage before the jump.
+INT_TEAM_WIN_R1 [wrap,max=110] = That's team spirit. Please hug each other, not the sausage.
+INT_TEAM_WIN_R2 [wrap,max=110] = Carrying the team on skis. That must be tiring.
+INT_TEAM_WIN_R3 [wrap,max=110] = Team sausage: the secret recipe is out.
+INT_TEAM_PODIUM_Q [wrap,max=150] = A team podium. Pleased?
+INT_TEAM_PODIUM_A1 [wrap,max=100] = Yes, everybody did their part.
+INT_TEAM_PODIUM_A2 [wrap,max=100] = We would have won with a better captain. I mean me.
+INT_TEAM_PODIUM_A3 [wrap,max=100] = The trophy needs to be shared. We'll cut it in four.
+INT_TEAM_PODIUM_R1 [wrap,max=110] = Fair and team-minded. Perfect for a poster.
+INT_TEAM_PODIUM_R2 [wrap,max=110] = A captain with a plan! And a bit of an ego.
+INT_TEAM_PODIUM_R3 [wrap,max=110] = Please don't. The trophy has feelings.
+INT_TEAM_BAD_Q [wrap,max=150] = The team was far from the podium. What went wrong?
+INT_TEAM_BAD_A1 [wrap,max=100] = Everybody had a bad day. We'll recover.
+INT_TEAM_BAD_A2 [wrap,max=100] = The wind liked the other teams more.
+INT_TEAM_BAD_A3 [wrap,max=100] = We tested a new tactic: jump short and wait for luck.
+INT_TEAM_BAD_R1 [wrap,max=110] = Bad days happen. Good days come with tea.
+INT_TEAM_BAD_R2 [wrap,max=110] = The wind has favourites. Sadly, it is not you.
+INT_TEAM_BAD_R3 [wrap,max=110] = Brave tactic. Luck is still queuing at the counter.
+INT_MEDAL_GOLD_Q [wrap,max=150] = GOLD! World champion! Can you speak?
+INT_MEDAL_GOLD_A1 [wrap,max=100] = Yes, barely. It is a dream come true.
+INT_MEDAL_GOLD_A2 [wrap,max=100] = I told you. Next stop: all the other medals.
+INT_MEDAL_GOLD_A3 [wrap,max=100] = I'd like to thank my skis, my mum and the toast.
+INT_MEDAL_GOLD_R1 [wrap,max=110] = Dreams do come true, and so do the tears.
+INT_MEDAL_GOLD_R2 [wrap,max=110] = Noted! The shelf is booked for the rest of them.
+INT_MEDAL_GOLD_R3 [wrap,max=110] = The toast has been informed. It is trembling.
+INT_MEDAL_SILVER_Q [wrap,max=150] = Silver medal! Joy or disappointment?
+INT_MEDAL_SILVER_A1 [wrap,max=100] = Joy! A medal is a medal.
+INT_MEDAL_SILVER_A2 [wrap,max=100] = A bit of both. I was aiming for the gold paint.
+INT_MEDAL_SILVER_A3 [wrap,max=100] = Silver goes with my eyes. I chose it myself.
+INT_MEDAL_SILVER_R1 [wrap,max=110] = A winning attitude. Silver is a very good start.
+INT_MEDAL_SILVER_R2 [wrap,max=110] = Gold paint is booked for you. Next time.
+INT_MEDAL_SILVER_R3 [wrap,max=110] = Silver and eyes: a great match, a good choice.
+INT_MEDAL_BRONZE_Q [wrap,max=150] = Bronze medal! How do you feel?
+INT_MEDAL_BRONZE_A1 [wrap,max=100] = Proud and very grateful.
+INT_MEDAL_BRONZE_A2 [wrap,max=100] = Bronze is the first step. The rest follows.
+INT_MEDAL_BRONZE_A3 [wrap,max=100] = It's the same as gold, only with more charm.
+INT_MEDAL_BRONZE_R1 [wrap,max=110] = Proud and wise. The bronze shines already.
+INT_MEDAL_BRONZE_R2 [wrap,max=110] = Slowly climbing. Next stop: the top shelf.
+INT_MEDAL_BRONZE_R3 [wrap,max=110] = Charm is the best medal. You've got a lot.
+INT_CHAMPS_FOURTH_Q [wrap,max=150] = Fourth place. So close to a medal. How does it feel?
+INT_CHAMPS_FOURTH_A1 [wrap,max=100] = Painful, but I'm proud of the jump.
+INT_CHAMPS_FOURTH_A2 [wrap,max=100] = I'm the first among the losers. That's an achievement.
+INT_CHAMPS_FOURTH_A3 [wrap,max=100] = Fourth is the best place for winter. Nobody asks you for a speech.
+INT_CHAMPS_FOURTH_R1 [wrap,max=110] = Chin up. The hill remembers every jump.
+INT_CHAMPS_FOURTH_R2 [wrap,max=110] = A fine title: "Captain of the Almost".
+INT_CHAMPS_FOURTH_R3 [wrap,max=110] = A clever plan. A quiet winter, no speeches.
+INT_TOUR_LEAD_Q [wrap,max=150] = You lead the Four Hills Tour! Pressure?
+INT_TOUR_LEAD_A1 [wrap,max=100] = It's just another jump. One at a time.
+INT_TOUR_LEAD_A2 [wrap,max=100] = I'm here to win it. Leading is nice, winning is nicer.
+INT_TOUR_LEAD_A3 [wrap,max=100] = I put the eagle on the bed so it brings luck.
+INT_TOUR_LEAD_R1 [wrap,max=110] = One jump at a time. A true Zen master.
+INT_TOUR_LEAD_R2 [wrap,max=110] = Ambition accepted. Mind the other three hills.
+INT_TOUR_LEAD_R3 [wrap,max=110] = Does the eagle sleep in the bed or under the duvet?
+INT_TOUR_WIN_Q [wrap,max=150] = You won the Four Hills Tour! The Golden Eagle is yours!
+INT_TOUR_WIN_A1 [wrap,max=100] = It's unbelievable. A big thank you to everyone.
+INT_TOUR_WIN_A2 [wrap,max=100] = I knew it from the first hill. Almost.
+INT_TOUR_WIN_A3 [wrap,max=100] = I'll take the eagle to bed. It's a nice eagle.
+INT_TOUR_WIN_R1 [wrap,max=110] = Speechless in the best way. We'll write it down.
+INT_TOUR_WIN_R2 [wrap,max=110] = "Almost" is good enough for gold. Congratulations!
+INT_TOUR_WIN_R3 [wrap,max=110] = The eagle is delighted. It brought its own pillow.
+INT_SEASON_WIN_Q [wrap,max=150] = Overall World Cup winner! The Crystal Globe is yours!
+INT_SEASON_WIN_A1 [wrap,max=100] = It was a long season. Thanks to my whole team.
+INT_SEASON_WIN_A2 [wrap,max=100] = It is only the first. I need more shelf space.
+INT_SEASON_WIN_A3 [wrap,max=100] = It's so fragile. I'll wrap it in the suit.
+INT_SEASON_WIN_R1 [wrap,max=110] = A great, well-deserved result. Tears allowed.
+INT_SEASON_WIN_R2 [wrap,max=110] = The carpenter is already on his way.
+INT_SEASON_WIN_R3 [wrap,max=110] = Don't wrap the globe in the suit. The suit is size XXL.
+INT_RETIRE_Q [wrap,max=150] = Your career is over after all these seasons. Any regrets?
+INT_RETIRE_A1 [wrap,max=100] = No regrets. I loved every jump, and every hill.
+INT_RETIRE_A2 [wrap,max=100] = Only one: I never won the tea contest at the hill.
+INT_RETIRE_A3 [wrap,max=100] = I'm retiring to start my own hill, in the garden.
+INT_RETIRE_R1 [wrap,max=110] = A great career. The hills will miss you, and so will the tea.
+INT_RETIRE_R2 [wrap,max=110] = The tea contest is a serious thing. We feel your pain.
+INT_RETIRE_R3 [wrap,max=110] = Neighbours, take cover. A garden hill is coming.
+INT_HOME_CROWD_Q [wrap,max=150] = Home crowd, big expectations. How's the pressure?
+INT_HOME_CROWD_A1 [wrap,max=100] = I'll try to enjoy it and give my best.
+INT_HOME_CROWD_A2 [wrap,max=100] = The crowd carries me. I will fly farther for them.
+INT_HOME_CROWD_A3 [wrap,max=100] = My family sits in the third row. No pressure, just guilt.
+INT_HOME_CROWD_R1 [wrap,max=110] = Enjoy it. They're loud, but they're on your side.
+INT_HOME_CROWD_R2 [wrap,max=110] = Fly, then! The bells have been rehearsing all week.
+INT_HOME_CROWD_R3 [wrap,max=110] = Family guilt: renewable energy, free of charge.
+INT_RIVAL_DSQ_Q [wrap,max=150] = A rival was disqualified for his suit. What do you think?
+INT_RIVAL_DSQ_A1 [wrap,max=100] = That's sport. Rules are the same for everyone.
+INT_RIVAL_DSQ_A2 [wrap,max=100] = It's not nice. I prefer to beat him honestly.
+INT_RIVAL_DSQ_A3 [wrap,max=100] = I'd better check my suit. Maybe I forgot something.
+INT_RIVAL_DSQ_R1 [wrap,max=110] = Sporting. Good for the sport.
+INT_RIVAL_DSQ_R2 [wrap,max=110] = Noble! Now go and win it fairly.
+INT_RIVAL_DSQ_R3 [wrap,max=110] = Wise. Measure twice, jump once.
+INT_ROOKIE_Q [wrap,max=150] = So young and already so fast! Where does it come from?
+INT_ROOKIE_A1 [wrap,max=100] = Training and a great coach. I'm still learning.
+INT_ROOKIE_A2 [wrap,max=100] = Talent. And a very light breakfast.
+INT_ROOKIE_A3 [wrap,max=100] = I'm still growing. My skis are afraid of that.
+INT_ROOKIE_R1 [wrap,max=110] = Humble for a youngster. Mums everywhere sigh.
+INT_ROOKIE_R2 [wrap,max=110] = A light breakfast and a heavy talent. We approve.
+INT_ROOKIE_R3 [wrap,max=110] = Please grow slowly. The suit tailor needs a break.
+INT_VETERAN_Q [wrap,max=150] = Still flying at your age! What's the secret?
+INT_VETERAN_A1 [wrap,max=100] = Passion, and good physiotherapy.
+INT_VETERAN_A2 [wrap,max=100] = Fine wine ages well. I age like wine.
+INT_VETERAN_A3 [wrap,max=100] = My knees now make a nice squeak. It adds rhythm.
+INT_VETERAN_R1 [wrap,max=110] = Passion never retires. The physio, he gets paid.
+INT_VETERAN_R2 [wrap,max=110] = A vintage jumper! Please decant before the next jump.
+INT_VETERAN_R3 [wrap,max=110] = Free soundtrack. Please oil them. We want to hear it.
+INT_NEW_SPONSOR_Q [wrap,max=150] = You have a new sponsor! What do they sell?
+INT_NEW_SPONSOR_A1 [wrap,max=100] = A reliable partner. I'm very grateful.
+INT_NEW_SPONSOR_A2 [wrap,max=100] = Whatever it is, it's about time. My wallet was lonely.
+INT_NEW_SPONSOR_A3 [wrap,max=100] = Tea and sausages, I hope. Maybe both at once.
+INT_NEW_SPONSOR_R1 [wrap,max=110] = Gentlemanly. The logo looks good on that helmet.
+INT_NEW_SPONSOR_R2 [wrap,max=110] = The wallet is no longer lonely. It's meeting friends.
+INT_NEW_SPONSOR_R3 [wrap,max=110] = A tea-and-sausage sponsor: the fans would storm the stand.

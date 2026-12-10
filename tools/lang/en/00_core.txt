@@ -87,3 +87,14 @@ GUSTS_LIGHT = Light
 GUSTS_MEDIUM = Medium
 GUSTS_STRONG = Strong
 GUSTS_STORM = Storm
+REPLAY [w=100] = Replay
+REPLAY_PAUSED [w=100] = Paused
+RES_SAVE_HINT [w=268] = S: save the replay
+RPL_TITLE [big,w=300] = Replay studio
+RPL_PLAY_LAST = Watch the last jump
+RPL_SAVE_LAST = Save the last jump
+RPL_NONE = No saved replays yet
+RPL_PLAY = Watch
+RPL_DELETE = Delete
+RPL_BROKEN = This replay file is damaged or from another version.
+RPL_KEYS = While watching: P pause, right arrow step, R restart, F3 slow

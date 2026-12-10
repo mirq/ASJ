@@ -6,5 +6,4 @@ static void stubLoop(void) { tUiEv e = uiPoll(); if(e == UI_OK || e == UI_BACK) 
 const tScreen g_sScreenCareerStart = {.cbEnter = stubEnter, .cbLoop = stubLoop};
 const tScreen g_sScreenCompSetup = {.cbEnter = stubEnter, .cbLoop = stubLoop};
 const tScreen g_sScreenTeamSetup = {.cbEnter = stubEnter, .cbLoop = stubLoop};
-const tScreen g_sScreenReplays = {.cbEnter = stubEnter, .cbLoop = stubLoop};
 const tScreen g_sScreenRecords = {.cbEnter = stubEnter, .cbLoop = stubLoop};

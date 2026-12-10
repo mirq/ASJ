@@ -10,6 +10,8 @@ Source format (UTF-8), one entry per line:
     KEY [big,w=300] = Title text in the big font
     KEY = Line one\\nline two          (\\n = new line)
     KEY = {0} jumped {1} m              ({0}..{3} = arguments, see lang.h)
+    KEY [wrap,max=120] = Long text the game word-wraps (each word must fit
+                         w=, default 304 px; at most max= characters)
 
 English (tools/lang/en) is the master: its files (sorted by name) define the
 keys and their order. pl and de must have exactly the same keys. All text
@@ -111,6 +113,16 @@ def check_text(lang, key, opts, text, where, errors):
 		if c != 10 and c not in widths:
 			errors.append(f'{lang} {where} {key}: no glyph for {bytes([c]).decode("iso-8859-2")!r} ({c})')
 	limit = int(opts.get('w', DEFAULT_W))
+	if 'wrap' in opts:
+		# word-wrapped at run time (ui.c uiTextWrap): every word must fit
+		# the box, the whole text at most max= characters (default 200)
+		max_chars = int(opts.get('max', 200))
+		if len(b) > max_chars:
+			errors.append(f'{lang} {where} {key}: {len(b)} chars > {max_chars}')
+		for word in re.split(rb'[ \n]', b):
+			if text_width(re.sub(rb'\{[0-3]\}', b'', word), widths) > limit:
+				errors.append(f'{lang} {where} {key}: word too wide: {word!r}')
+		return b
 	for line in b.split(b'\n'):
 		args = re.findall(rb'\{[0-3]\}', line)
 		bare = re.sub(rb'\{[0-3]\}', b'', line)

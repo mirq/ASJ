@@ -1,0 +1,45 @@
+# Random events (en)
+EVT_DSQ_RIVAL_SUIT_TITLE [w=300] = Rival's suit too big
+EVT_DSQ_RIVAL_SUIT_TEXT [wrap,max=200] = Suit control found {0}'s suit 2 cm too big. Disqualified. The tape measure is the real star of the day.
+EVT_DSQ_PLAYER_SUIT_TITLE [w=300] = You failed the suit control
+EVT_DSQ_PLAYER_SUIT_TEXT [wrap,max=200] = The jury measured your suit and found it 2 cm too big. Too many sausages, or a bad tailor? Disqualified.
+EVT_DSQ_PLAYER_SKIS_TITLE [w=300] = Skis too long for your BMI
+EVT_DSQ_PLAYER_SKIS_TEXT [wrap,max=200] = The jury says your skis are too long for your weight. You are disqualified. Nobody wins a fight with the BMI rule.
+EVT_GATE_CHANGE_TITLE [w=300] = The jury lowers the gate
+EVT_GATE_CHANGE_TEXT [wrap,max=200] = The jury lowered the gate. The hill is safer, and the coach says it suits your style anyway.
+EVT_ROUND_CANCELLED_TITLE [w=300] = Round cancelled because of wind
+EVT_ROUND_CANCELLED_TEXT [wrap,max=200] = The wind plays games. The jury cancelled the round. The tea is cold, and so is everyone's patience.
+EVT_ILLNESS_TITLE [w=300] = Flu! Fitness down
+EVT_ILLNESS_TEXT [wrap,max=200] = A flu hit you hard. Tea with honey and bed rest. Your fitness is down for a while.
+EVT_LOST_LUGGAGE_TITLE [w=300] = The airline lost your skis
+EVT_LOST_LUGGAGE_TEXT [wrap,max=200] = Your skis went on holiday without you. A spare pair is waiting. It is not the same, but at least it slides.
+EVT_SPONSOR_OFFER_TITLE [w=300] = A sponsor has an offer
+EVT_SPONSOR_OFFER_TEXT [wrap,max=200] = A local firm offers {1} EUR for a logo on your helmet. They say your smile is photogenic.
+EVT_SPONSOR_OFFER_YES [w=140] = Take the money
+EVT_SPONSOR_OFFER_NO [w=140] = Keep the helmet clean
+EVT_NEW_COACH_TITLE [w=300] = A new coach wants to work with you
+EVT_NEW_COACH_TEXT [wrap,max=200] = A new coach has arrived with a thick notebook and strong opinions. Shall he take over your training?
+EVT_NEW_COACH_YES [w=140] = Welcome, coach!
+EVT_NEW_COACH_NO [w=140] = Stay with the old one
+EVT_PRESS_RUMOUR_TITLE [w=300] = Tabloid rumour about you
+EVT_PRESS_RUMOUR_TEXT [wrap,max=200] = A tabloid says {0} trains in secret with a flying squirrel. You deny everything, but the fans love it.
+EVT_FAN_CLUB_TITLE [w=300] = A fan club is founded
+EVT_FAN_CLUB_TEXT [wrap,max=200] = A fan club was born in {1}. They have flags, scarves and a very loud drum. Your mum is the treasurer.
+EVT_EQUIPMENT_GIFT_TITLE [w=300] = A gift from the equipment partner
+EVT_EQUIPMENT_GIFT_TEXT [wrap,max=200] = A box of new gear arrives: gloves, goggles and a mysterious wax. Free, and it even smells good.
+EVT_BAD_WAX_TITLE [w=300] = The wrong wax
+EVT_BAD_WAX_TEXT [wrap,max=200] = The service team used the wrong wax. Your inrun was slow as a Sunday queue. The coach is not talking.
+EVT_MINOR_INJURY_TITLE [w=300] = A small injury
+EVT_MINOR_INJURY_TEXT [wrap,max=200] = You twisted something on a casual stairway. It's minor, but the doctor says: rest for a while.
+EVT_TV_SHOW_TITLE [w=300] = You're invited to a TV show
+EVT_TV_SHOW_TEXT [wrap,max=200] = A TV show wants you as a guest. Fans will love it, but the studio lights are very tiring.
+EVT_TV_SHOW_YES [w=140] = Go on TV
+EVT_TV_SHOW_NO [w=140] = Stay at the hill
+EVT_TRAINING_CAMP_TITLE [w=300] = Training camp offered
+EVT_TRAINING_CAMP_TEXT [wrap,max=200] = A camp in the mountains offers good snow and bad coffee. It will make you stronger, but tired.
+EVT_TRAINING_CAMP_YES [w=140] = Go to camp
+EVT_TRAINING_CAMP_NO [w=140] = Rest at home
+EVT_WEATHER_DELAY_TITLE [w=300] = Delayed by weather
+EVT_WEATHER_DELAY_TEXT [wrap,max=200] = Fog or snow? Both. The competition is delayed. You drink tea and discuss the wind for hours.
+EVT_HOME_CROWD_TITLE [w=300] = The home crowd turns up
+EVT_HOME_CROWD_TEXT [wrap,max=200] = A huge crowd came to {1} to cheer for you. Bells, flags and sausages. The hill is a party today.

@@ -10,6 +10,13 @@
 extern tJumpSetup g_sJumpSetup;
 extern tJumpOutcome g_sJumpOutcome;
 
+#include "replay.h"
+extern tReplay g_sReplayRec;    // last recorded jump (any mode but replay)
+extern tReplay g_sReplayPlay;   // source for JUMP_CONTROL_REPLAY
+#define REPLAY_DIR "replays"
+UBYTE jumpSaveReplay(const tReplay *pR);         // file I/O
+void jumpReplayPath(char *szPath, UWORD uwNum);  // replays/RNNN.RPL
+
 // Starts a new jump from g_sJumpSetup (state must be running)
 void jumpRestart(void);
 

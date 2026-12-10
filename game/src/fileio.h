@@ -14,6 +14,9 @@ ULONG fileioLoadInto(const char *szPath, UBYTE *pDst, ULONG ulMax);
 UBYTE fileioSave(const char *szPath, const UBYTE *pSrc, ULONG ulSize);
 UBYTE fileioDelete(const char *szPath);
 UBYTE fileioExists(const char *szPath);
+// Lists file names in a directory (sorted ascending, at most ubMax, each
+// up to 15 chars + 0); returns the count
+UBYTE fileioListDir(const char *szPath, char pNames[][16], UBYTE ubMax);
 // Creates a directory if missing
 UBYTE fileioMakeDir(const char *szPath);
 
