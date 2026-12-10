@@ -4,6 +4,8 @@
 
 #include <ace/types.h>
 
+#define CFG_NAME_LEN 20
+
 typedef struct tConfig {
 	UBYTE ubLang;        // tLang
 	UBYTE ubGameSpeed;   // percent (jumper.h GAME_SPEED_*)
@@ -14,13 +16,15 @@ typedef struct tConfig {
 	UBYTE ubTrainWind;   // wind direction (screens.h WIND_DIR_*)
 	UBYTE ubTrainStrength; // x 0.5 m/s
 	UBYTE ubTrainGusts;
+	char szName[CFG_NAME_LEN];  // player profile (upper case Latin-2)
+	UBYTE ubNation;             // index into g_pNations
 } tConfig;
 
 extern tConfig g_sConfig;
 
 void cfgDefaults(tConfig *pCfg);
 // Pure (de)serialisers: host-testable. Size of the image: CFG_BYTES.
-#define CFG_BYTES 20
+#define CFG_BYTES 48
 void cfgWrite(const tConfig *pCfg, UBYTE *pBuf);
 UBYTE cfgRead(tConfig *pCfg, const UBYTE *pBuf, ULONG ulSize);
 

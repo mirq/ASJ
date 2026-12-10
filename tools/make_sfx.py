@@ -17,9 +17,12 @@ seamless: the render runs loop_len + crossfade samples and the tail is
 crossfaded into the material just before the loop start, so the DMA wrap
 continues smoothly into sample 0.
 
-Durations vs the task spec: the spec'd durations sum to ~155 KB of sample
-data, twice the hard 80 KB budget this script enforces. Durations marked "~"
-were trimmed (keeping every design element) to fit; see the table it prints.
+Durations: the original sound-design spec (1.2 s / 1.6 s crowds, 0.8 s
+fall/gasp, 2.5 s title/podium jingles) at 11025 Hz sums to ~158.8 KB, which
+fits the 160 KB budget the project targets on a 1 MB chip machine - so all
+sounds run at 11025 Hz (loops at 8000 Hz). If a future duration bump pushes
+the total over budget, render crowds and jingles at 8000 Hz rather than
+shortening them.
 
 No numpy needed: pure Python only, one code path, fixed per-sound seeds.
 """
@@ -36,14 +39,15 @@ RATE = 11025          # one-shots and jingles
 RATE_LOOP = 8000      # wind / ski loops
 PEAK_ONESHOT = 127.0  # int(round(s * 127)) + 128 -> 1..255, no DC
 PEAK_LOOP = 100.0     # loops mix under one-shots (ch 2 / 3)
-BUDGET_BYTES = 80 * 1024
+BUDGET_BYTES = 160 * 1024  # 1 MB chip machine: caller-raised budget
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.normpath(os.path.join(HERE, "..", "game", "res", "sfx"))
 
 # NOTE frequencies (equal temperament, A4 = 440)
-C4, F4, G4 = 261.63, 349.23, 392.00
-C5, E5, G5 = 523.25, 659.26, 783.99
+C3 = 130.81
+C4, F4, G4, A3 = 261.63, 349.23, 392.00, 220.00
+C5, E5, F5, G5, A5 = 523.25, 659.26, 698.46, 783.99, 880.00
 C6, E6 = 1046.50, 1318.51
 
 
@@ -316,12 +320,12 @@ def s_go():
 
 
 def s_takeoff():
-	n = frames(270, RATE)
+	n = frames(350, RATE)
 	rng = random.Random(16)
 	src = noise(rng, n)
-	fcs = sweep_fc(n, RATE, 260.0, 2700.0, 0.155, 520.0)
+	fcs = sweep_fc(n, RATE, 260.0, 2700.0, 0.200, 520.0)
 	band = hp1(lp1_mod(src, fcs, RATE), 170.0, RATE)
-	env = env_attack_decay(n, RATE, 0.055, 0.095)
+	env = env_attack_decay(n, RATE, 0.055, 0.120)
 	out = [0.0] * n
 	for i in range(n):
 		out[i] = band[i] * env[i]
@@ -336,7 +340,7 @@ def s_takeoff():
 
 
 def s_land():
-	n = frames(260, RATE)
+	n = frames(300, RATE)
 	rng = random.Random(17)
 	out = [0.0] * n
 	# thud: 72 -> 60 Hz decaying sine, ~80 ms
@@ -359,7 +363,7 @@ def s_land():
 
 
 def s_land_hard():
-	n = frames(290, RATE)
+	n = frames(330, RATE)
 	rng = random.Random(18)
 	out = [0.0] * n
 	# deeper, louder thud
@@ -382,13 +386,13 @@ def s_land_hard():
 
 
 def s_fall():
-	n = frames(440, RATE)
+	n = frames(800, RATE)
 	rng = random.Random(19)
 	out = [0.0] * n
 	# tumbling crunches, decreasing level
-	for t0, fc, gain in ((0.000, 820.0, 1.00), (0.120, 1050.0, 0.72),
-			(0.240, 760.0, 0.50), (0.350, 920.0, 0.38)):
-		seg = frames(130, RATE)
+	for t0, fc, gain in ((0.000, 820.0, 1.00), (0.180, 1050.0, 0.75),
+			(0.360, 760.0, 0.55), (0.520, 920.0, 0.40)):
+		seg = frames(140, RATE)
 		off = frames(t0 * 1000.0, RATE)
 		burst = biquad_bp(noise(rng, seg), fc, 1.1, RATE)
 		env = env_attack_decay(seg, RATE, 0.004, 0.055)
@@ -402,7 +406,7 @@ def s_fall():
 	for i in range(seg):
 		t = i / RATE
 		phase += TAU * 56.0 / RATE
-		j = frames(300, RATE) + i
+		j = frames(580, RATE) + i
 		if j < n:
 			out[j] += 0.85 * math.sin(phase) * math.exp(-t / 0.035)
 	return out
@@ -429,21 +433,21 @@ def crowd(rng, n, voices, base, hump_lo, hump_hi):
 
 
 def s_cheer():
-	n = frames(600, RATE)
+	n = frames(1200, RATE)
 	rng = random.Random(20)
-	out = crowd(rng, n, 14, 0.25, 0.18, 0.45)
+	out = crowd(rng, n, 16, 0.25, 0.18, 0.45)
 	# overall fade-in / fade-out
-	return edge_fades(out, RATE, 0.080, 0.100)
+	return edge_fades(out, RATE, 0.100, 0.120)
 
 
 def s_cheer_big():
-	n = frames(760, RATE)
+	n = frames(1600, RATE)
 	rng = random.Random(21)
-	out = crowd(rng, n, 18, 0.32, 0.20, 0.50)
+	out = crowd(rng, n, 20, 0.32, 0.20, 0.50)
 	dur = n / RATE
-	# whistles: short sine glides 2-3 kHz
-	for t0 in (0.06, 0.26, 0.46):
-		t0 += rng.uniform(-0.02, 0.02)
+	# whistles: short sine glides 2-3 kHz, staggered over the swell
+	for u in (0.08, 0.32, 0.55, 0.78):
+		t0 = u * dur + rng.uniform(-0.02, 0.02)
 		wlen = frames(rng.uniform(0.17, 0.24), RATE)
 		off = frames(t0 * 1000.0, RATE)
 		f0 = rng.uniform(2000.0, 2400.0)
@@ -474,11 +478,11 @@ def s_cheer_big():
 				if j < n:
 					out[j] += 0.45 * clap[i] * math.exp(-t / 0.0035)
 		g += 0.115
-	return edge_fades(out, RATE, 0.080, 0.100)
+	return edge_fades(out, RATE, 0.100, 0.120)
 
 
 def s_gasp():
-	n = frames(410, RATE)
+	n = frames(800, RATE)
 	rng = random.Random(22)
 	src = noise(rng, n)
 	dur = n / RATE
@@ -499,12 +503,12 @@ def s_gasp():
 
 
 def s_ding():
-	n = frames(400, RATE)
+	n = frames(500, RATE)
 	rng = random.Random(23)
 	out = [0.0] * n
 	f0 = 990.0
 	# inharmonic bell partials, higher ones die faster
-	for ratio, gain, tau in ((1.0, 1.0, 0.130), (2.76, 0.55, 0.090), (5.4, 0.30, 0.055)):
+	for ratio, gain, tau in ((1.0, 1.0, 0.150), (2.76, 0.55, 0.100), (5.4, 0.30, 0.060)):
 		for i in range(n):
 			t = i / RATE
 			e = min(1.0, t / 0.001) * math.exp(-t / tau)
@@ -559,45 +563,71 @@ def render_jingle(total_ms, notes):
 
 
 def s_jingle_title():
-	# signature: rising alpine fanfare C5-E5-G5-C6, bass on the root
-	return render_jingle(800, [
-		(C5, 0.00, 0.11, 1.0, "sq"),
-		(E5, 0.12, 0.11, 1.0, "sq"),
-		(G5, 0.24, 0.11, 1.0, "sq"),
-		(C6, 0.36, 0.30, 1.0, "sq"),
-		(E6, 0.36, 0.30, 0.45, "sq"),  # sparkle third on the top note
-		(C4, 0.00, 0.22, 0.50, "tri"),
-		(G4, 0.24, 0.12, 0.45, "tri"),
-		(C4, 0.36, 0.34, 0.50, "tri"),
+	# signature: rising alpine fanfare (C-E-G-C), answered by a descent, then
+	# a IV-V lift into the held C6+E6 chord; bass walks I - I - vi - IV - V - I
+	return render_jingle(2500, [
+		(C5, 0.00, 0.14, 1.00, "sq"),
+		(E5, 0.16, 0.14, 1.00, "sq"),
+		(G5, 0.32, 0.14, 1.00, "sq"),
+		(C6, 0.48, 0.30, 1.00, "sq"),
+		(A5, 0.82, 0.14, 0.95, "sq"),
+		(G5, 0.98, 0.14, 0.95, "sq"),
+		(E5, 1.14, 0.22, 0.95, "sq"),
+		(F5, 1.40, 0.14, 1.00, "sq"),
+		(G5, 1.56, 0.14, 1.00, "sq"),
+		(A5, 1.72, 0.14, 1.00, "sq"),
+		(C6, 1.88, 0.50, 1.00, "sq"),
+		(E6, 1.88, 0.50, 0.40, "sq"),  # sparkle third on the top note
+		(C4, 0.00, 0.46, 0.50, "tri"),
+		(C4, 0.48, 0.30, 0.45, "tri"),
+		(A3, 0.82, 0.50, 0.45, "tri"),  # under the descent
+		(F4, 1.40, 0.15, 0.45, "tri"),
+		(G4, 1.56, 0.30, 0.45, "tri"),
+		(C4, 1.88, 0.50, 0.50, "tri"),
 	])
 
 
 def s_jingle_win():
-	# short and triumphant: C5 G5 C6(+E6 chord)
-	return render_jingle(620, [
-		(C5, 0.00, 0.09, 1.0, "sq"),
-		(G5, 0.10, 0.09, 1.0, "sq"),
-		(C6, 0.20, 0.34, 1.0, "sq"),
-		(E6, 0.20, 0.34, 0.50, "sq"),
-		(C4, 0.00, 0.20, 0.50, "tri"),
-		(C4, 0.20, 0.42, 0.55, "tri"),
+	# short and triumphant: C5 G5 C6(+E6) motto, restated, then the big chord
+	return render_jingle(1800, [
+		(C5, 0.00, 0.12, 1.00, "sq"),
+		(G5, 0.14, 0.12, 1.00, "sq"),
+		(C6, 0.28, 0.24, 1.00, "sq"),
+		(E6, 0.28, 0.24, 0.45, "sq"),
+		(G5, 0.56, 0.12, 0.95, "sq"),
+		(A5, 0.70, 0.12, 0.95, "sq"),
+		(C6, 0.84, 0.80, 1.00, "sq"),
+		(E6, 0.84, 0.80, 0.45, "sq"),
+		(C4, 0.00, 0.52, 0.50, "tri"),
+		(G4, 0.56, 0.26, 0.45, "tri"),
+		(C4, 0.84, 0.80, 0.50, "tri"),
+		(C3, 0.84, 0.80, 0.35, "tri"),  # weight under the final chord
 	])
 
 
 def s_jingle_podium():
-	# ceremonial: C C C (short-short-long), then I-IV-V-I lift E5-G5-C6
-	return render_jingle(800, [
-		(C5, 0.00, 0.07, 1.0, "sq"),
-		(C5, 0.09, 0.07, 1.0, "sq"),
-		(C5, 0.18, 0.13, 1.0, "sq"),
-		(E5, 0.33, 0.10, 0.95, "sq"),
-		(G5, 0.44, 0.10, 0.95, "sq"),
-		(C6, 0.54, 0.18, 1.0, "sq"),
-		(E6, 0.54, 0.18, 0.45, "sq"),
-		(C4, 0.00, 0.31, 0.50, "tri"),
-		(F4, 0.33, 0.11, 0.45, "tri"),
-		(G4, 0.44, 0.11, 0.45, "tri"),
-		(C4, 0.54, 0.24, 0.50, "tri"),
+	# ceremonial: dotted motto twice (I then V), stepwise bridge over IV,
+	# then V-I into the held C6+E6 chord
+	return render_jingle(2500, [
+		(C5, 0.00, 0.09, 1.00, "sq"),
+		(C5, 0.11, 0.09, 1.00, "sq"),
+		(E5, 0.22, 0.20, 1.00, "sq"),
+		(G5, 0.48, 0.09, 1.00, "sq"),
+		(G5, 0.59, 0.09, 1.00, "sq"),
+		(C6, 0.70, 0.30, 1.00, "sq"),
+		(A5, 1.06, 0.12, 0.95, "sq"),
+		(G5, 1.20, 0.12, 0.95, "sq"),
+		(F5, 1.34, 0.12, 0.95, "sq"),
+		(E5, 1.48, 0.12, 0.95, "sq"),
+		(F5, 1.66, 0.10, 1.00, "sq"),
+		(G5, 1.78, 0.10, 1.00, "sq"),
+		(C6, 1.90, 0.50, 1.00, "sq"),
+		(E6, 1.90, 0.50, 0.40, "sq"),
+		(C4, 0.00, 0.44, 0.50, "tri"),
+		(G4, 0.48, 0.52, 0.45, "tri"),
+		(F4, 1.06, 0.54, 0.45, "tri"),
+		(G4, 1.66, 0.12, 0.40, "tri"),
+		(C4, 1.80, 0.60, 0.50, "tri"),
 	])
 
 
@@ -659,17 +689,17 @@ SPECS = [
 	("back", 120, RATE, PEAK_ONESHOT, s_back),
 	("beep", 120, RATE, PEAK_ONESHOT, s_beep),
 	("go", 250, RATE, PEAK_ONESHOT, s_go),
-	("takeoff", 270, RATE, PEAK_ONESHOT, s_takeoff),
-	("land", 260, RATE, PEAK_ONESHOT, s_land),
-	("land_hard", 290, RATE, PEAK_ONESHOT, s_land_hard),
-	("fall", 440, RATE, PEAK_ONESHOT, s_fall),
-	("cheer", 600, RATE, PEAK_ONESHOT, s_cheer),
-	("cheer_big", 760, RATE, PEAK_ONESHOT, s_cheer_big),
-	("gasp", 410, RATE, PEAK_ONESHOT, s_gasp),
-	("ding", 400, RATE, PEAK_ONESHOT, s_ding),
-	("jingle_title", 800, RATE, PEAK_ONESHOT, s_jingle_title),
-	("jingle_win", 620, RATE, PEAK_ONESHOT, s_jingle_win),
-	("jingle_podium", 800, RATE, PEAK_ONESHOT, s_jingle_podium),
+	("takeoff", 350, RATE, PEAK_ONESHOT, s_takeoff),
+	("land", 300, RATE, PEAK_ONESHOT, s_land),
+	("land_hard", 330, RATE, PEAK_ONESHOT, s_land_hard),
+	("fall", 800, RATE, PEAK_ONESHOT, s_fall),
+	("cheer", 1200, RATE, PEAK_ONESHOT, s_cheer),
+	("cheer_big", 1600, RATE, PEAK_ONESHOT, s_cheer_big),
+	("gasp", 800, RATE, PEAK_ONESHOT, s_gasp),
+	("ding", 500, RATE, PEAK_ONESHOT, s_ding),
+	("jingle_title", 2500, RATE, PEAK_ONESHOT, s_jingle_title),
+	("jingle_win", 1800, RATE, PEAK_ONESHOT, s_jingle_win),
+	("jingle_podium", 2500, RATE, PEAK_ONESHOT, s_jingle_podium),
 	("wind", 1000, RATE_LOOP, PEAK_LOOP, s_wind),
 	("ski", 500, RATE_LOOP, PEAK_LOOP, s_ski),
 ]

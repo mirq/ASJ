@@ -45,7 +45,6 @@ static UBYTE s_ubStepOnce;    // replay paused: right arrow = one step
 static UBYTE s_ubSavedMsg;    // loops showing "saved" / "failed"
 static UBYTE s_isSaveOk;
 static UBYTE s_isRecord;      // this jump set a hill record
-static UBYTE s_isSetupReady;
 static UBYTE s_isCreated;     // heavy resources exist (first push)
 // Start light (competitions): red, then green with START_TIME to go
 #define LIGHT_OFF 0
@@ -526,11 +525,7 @@ static void viewShow(void) {
 }
 
 void gsJumpCreate(void) {
-	if(!s_isSetupReady) {
-		// no mode filled the setup: free play
-		jumpSetupDefault(&g_sJumpSetup);
-		s_isSetupReady = 1;
-	}
+	// the menu always fills g_sJumpSetup before pushing this state
 	if(!s_isCreated) {
 		// first push: the menu runs with the OS off, the loads need it
 		systemUse();
@@ -594,7 +589,12 @@ void gsJumpLoop(void) {
 	if(keyUse(KEY_F1)) {
 		s_isDebug = !s_isDebug;
 	}
-	if(keyUse(KEY_F2) && g_sJumpSetup.eControl != JUMP_CONTROL_REPLAY) {
+	// F2 autoplay: training / free play, or with the F1 debug readout on
+	// (it must not jump for the player in a competition)
+	if(
+		keyUse(KEY_F2) && g_sJumpSetup.eControl != JUMP_CONTROL_REPLAY &&
+		(g_sJumpSetup.isFreePlay || s_isDebug)
+	) {
 		s_isBot = !s_isBot;
 	}
 	if(keyUse(KEY_F3)) {

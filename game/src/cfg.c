@@ -2,7 +2,7 @@
 #include "cfg.h"
 #include "binio.h"
 
-#define CFG_VERSION 2
+#define CFG_VERSION 3
 
 tConfig g_sConfig;
 
@@ -16,6 +16,13 @@ void cfgDefaults(tConfig *pCfg) {
 	pCfg->ubTrainWind = 2;
 	pCfg->ubTrainStrength = 2;
 	pCfg->ubTrainGusts = 1;
+	const char *szDef = "PLAYER";
+	UBYTE i = 0;
+	for(; szDef[i]; ++i) {
+		pCfg->szName[i] = szDef[i];
+	}
+	pCfg->szName[i] = '\0';
+	pCfg->ubNation = 0;
 }
 
 void cfgWrite(const tConfig *pCfg, UBYTE *pBuf) {
@@ -31,6 +38,8 @@ void cfgWrite(const tConfig *pCfg, UBYTE *pBuf) {
 	p = binPutU8(p, pCfg->ubTrainWind);
 	p = binPutU8(p, pCfg->ubTrainStrength);
 	p = binPutU8(p, pCfg->ubTrainGusts);
+	p = binPutBytes(p, pCfg->szName, CFG_NAME_LEN);
+	p = binPutU8(p, pCfg->ubNation);
 	while(p < pBuf + CFG_BYTES - 4) {
 		*p++ = 0;
 	}
@@ -59,6 +68,9 @@ UBYTE cfgRead(tConfig *pCfg, const UBYTE *pBuf, ULONG ulSize) {
 	s.ubTrainWind = binGetU8(&p);
 	s.ubTrainStrength = binGetU8(&p);
 	s.ubTrainGusts = binGetU8(&p);
+	binGetBytes(&p, s.szName, CFG_NAME_LEN);
+	s.szName[CFG_NAME_LEN - 1] = '\0';
+	s.ubNation = binGetU8(&p);
 	if(s.ubTrainWind > 3 || s.ubTrainStrength > 8 || s.ubTrainGusts > 4 || s.ubLang > 2 || s.ubGameSpeed < 30 || s.ubGameSpeed > 100 || s.ubSfx > 10) {
 		return 0;
 	}

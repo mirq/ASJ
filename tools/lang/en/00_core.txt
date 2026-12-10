@@ -107,3 +107,44 @@ REC_NEW [w=120] = New hill record!
 TALK_TITLE [big,w=220] = Interview
 TALK_LIVE [w=40] = Live
 EVT_HEADER [big,w=300] = News
+
+# competition runner
+COMP_QUALI [w=150] = Qualification
+COMP_FINAL [w=150] = Final round
+COMP_ROUND [w=150] = Round {0}
+COMP_GATE_WIND [w=180] = Gate {0}  wind {1}
+COMP_COL_NAME = Name
+COMP_COL_DIST [w=50] = Dist
+COMP_COL_PTS [w=50] = Points
+COMP_TICK [w=290] = {0}  {1} m  {2} pts  ({3}.)
+COMP_TICK_DSQ [w=290] = {0}  disqualified
+COMP_NEXT [w=290] = Next: {0}
+COMP_FOOT_RUN = Fire: skip ahead   Right: watch the next jump
+COMP_FOOT_PLAYER = Your turn! Fire: to the gate
+COMP_FOOT_WATCH = Fire: watch   Right button: skip
+COMP_FOOT_RESULTS = Up/Down scroll   Fire continue
+COMP_YOUR_JUMP [big,w=210] = Your jump
+COMP_WATCH [big,w=210] = Watch?
+COMP_WATCH_WHO [w=210] = {0} is up
+COMP_LEADER [w=210] = Leader: {0} {1}
+# single / team setup
+SC_NAME = Your name
+SC_NATION = Nation
+SC_HILL1 = Hill 1
+SC_HILL2 = Hill 2
+SC_HILL3 = Hill 3
+SC_HILL4 = Hill 4
+SC_FORMAT = Format
+SC_FMT_QUALI [w=150] = Quali + 2 rounds
+SC_FMT_2 [w=150] = 2 rounds
+SC_FMT_1 [w=150] = 1 round
+SC_FIELD = Jumpers
+SC_WATCH = Watch the best
+SC_WATCH_3 [w=150] = Last 3
+SC_WATCH_5 [w=150] = Last 5
+SC_WATCH_10 [w=150] = Last 10
+SC_GROUP = Your group
+SC_TEAMS = Teams
+SC_STAGE [big,w=300] = Tour {0}/{1}
+SC_TOUR_RESULTS [big,w=300] = Tour results
+EDIT_FOOT = Type your name   Return OK   Backspace delete
