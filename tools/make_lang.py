@@ -8,6 +8,8 @@ Source format (UTF-8), one entry per line:
     KEY = Text shown in the game
     KEY [w=160] = Text that must fit 160 px (small font)
     KEY [big,w=300] = Title text in the big font
+    KEY [big,arg=40] = Place {0}   (arg= px counted per {n}; default 48 /
+                                    96 in the big font)
     KEY = Line one\\nline two          (\\n = new line)
     KEY = {0} jumped {1} m              ({0}..{3} = arguments, see lang.h)
     KEY [wrap,max=120] = Long text the game word-wraps (each word must fit
@@ -126,7 +128,8 @@ def check_text(lang, key, opts, text, where, errors):
 	for line in b.split(b'\n'):
 		args = re.findall(rb'\{[0-3]\}', line)
 		bare = re.sub(rb'\{[0-3]\}', b'', line)
-		px = text_width(bare, widths) + len(args) * (ARG_PX * (2 if is_big else 1))
+		arg_px = int(opts.get('arg', ARG_PX * (2 if is_big else 1)))
+		px = text_width(bare, widths) + len(args) * arg_px
 		if px > limit:
 			errors.append(f'{lang} {where} {key}: {px} px > {limit} px: {line.decode("iso-8859-2")!r}')
 	return b

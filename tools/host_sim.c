@@ -18,11 +18,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include "jumper.h"
 #include "jumper_bot.h"
 #include "scoring.h"
 #include "hill.h"
 #include "binio.h"
+#include "ai_model.h"
 
 static double F(fix16_t v) { return v / 65536.0; }
 static fix16_t s_fGate;
@@ -238,6 +240,30 @@ int main(int argc, char **argv) {
 		jumperBotInit(&sBot, 1);
 		tResult rWeak = run("average, weak push", &sBot, 0, 1);
 		s_pMods = 0;
+		// rival model: skill 100 = neutral mods, table matches the physics, skill 0 ~ 0.8 K
+		if(h < AI_HILLS) {
+			aiSkillToMods(100, &sMods);
+			check(sMods.fInrunFric == fix16_one && sMods.fPush == fix16_one && sMods.fLift == fix16_one &&
+				sMods.fDrag == fix16_one && sMods.fInstab == fix16_one && sMods.fLandTol == fix16_one,
+				"ai: skill 100 = neutral mods");
+			fix16_t fKeepGate = s_fGate;
+			s_fGate = g_pHillGateS[h];
+			static const UBYTE pSk[3] = {0, 50, 100};
+			for(UBYTE q = 0; q < 3; ++q) {
+				aiSkillToMods(pSk[q], &sMods);
+				s_pMods = &sMods; jumperBotInit(&sBot, 0);
+				tResult rAi = run("ai model", &sBot, 0, 0);
+				s_pMods = 0;
+				snprintf(szMsg, sizeof(szMsg), "ai_model_data.c up to date (skill %d: %.1f vs table %.1f; run make_ai_model.sh)",
+					pSk[q], rAi.fDist, g_pAiDist[h][pSk[q] / 10][3] / 10.0);
+				check(fabs(rAi.fDist - g_pAiDist[h][pSk[q] / 10][3] / 10.0) < 0.6, szMsg);
+				if(q == 0 && fK >= 95 && fK <= 200) {
+					snprintf(szMsg, sizeof(szMsg), "ai: skill 0 near 0.8 K (%.1f of K %.0f)", rAi.fDist, fK);
+					check(rAi.fDist >= 0.74 * fK && rAi.fDist <= 0.92 * fK, szMsg);
+				}
+			}
+			s_fGate = fKeepGate;
+		}
 		check(rLift.fDist > rAverage.fDist, "mods: more lift = longer");
 		check(rFast.fSpeed > rAverage.fSpeed, "mods: less inrun friction = faster");
 		check(rWeak.fDist < rAverage.fDist, "mods: weaker push = shorter");

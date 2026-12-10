@@ -9,17 +9,17 @@
 #define RECORDS_HILLS 16
 #define RECORDS_NAME_LEN 22
 
-typedef struct tHillRecord {
+typedef struct tRecordEntry {
 	fix16_t fDistance;            // 0 = none
 	char szName[RECORDS_NAME_LEN];
 	UBYTE ubMode;                 // RECORD_MODE_*
-} tHillRecord;
+} tRecordEntry;
 
 #define RECORD_MODE_TRAINING 0
 #define RECORD_MODE_COMPETITION 1
 #define RECORD_MODE_CAREER 2
 
-extern tHillRecord g_pRecords[RECORDS_HILLS];
+extern tRecordEntry g_pRecords[RECORDS_HILLS];
 
 void recordsLoad(void);   // file I/O
 UBYTE recordsSave(void);

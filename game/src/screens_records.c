@@ -20,7 +20,7 @@ static void enter(void) {
 		p = textAppend(p, " K");
 		textAppendUInt(p, g_pHills[h].sInfo.fK >> 16);
 		uiText(20, wY, sz, UIC_TEXT);
-		const tHillRecord *pR = &g_pRecords[h];
+		const tRecordEntry *pR = &g_pRecords[h];
 		if(pR->fDistance) {
 			p = textAppendFix1(sz, pR->fDistance, 0);
 			p = textAppend(p, " ");

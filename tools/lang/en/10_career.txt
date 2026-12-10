@@ -1,0 +1,107 @@
+# career screens
+CAR_TIER_WC [w=130] = World Cup
+CAR_TIER_CC [w=130] = Continental Cup
+CAR_WCH [w=150] = World Championships
+CAR_SFWC [w=150] = Ski Flying Worlds
+CAR_OLY [w=150] = Olympic Games
+CAR_TOUR_STAGE [w=180] = Four Hills Tour {0}/4
+CAR_KIND_NH [w=110] = Normal hill
+CAR_KIND_LH [w=110] = Large hill
+CAR_KIND_FH [w=110] = Flying hill
+CAR_KIND_TLH [w=110] = Team, large hill
+CAR_KIND_TFH [w=110] = Team, flying hill
+CAR_AGE_TIER = Age {0}  -  {1}
+CAR_ST_TAKEOFF [w=88] = Takeoff
+CAR_ST_FLIGHT [w=88] = Flight
+CAR_ST_LANDING [w=88] = Landing
+CAR_ST_NERVES [w=88] = Nerves
+CAR_ST_FITNESS [w=88] = Fitness
+CAR_ST_FORM [w=88] = Form
+CAR_FATIGUE [w=88] = Fatigue
+CAR_MORALE [w=88] = Morale
+CAR_TRUST [w=88] = Coach trust
+CAR_SPONSOR_MOOD [w=88] = Sponsor
+CAR_MONEY = Money
+CAR_FANS [w=140] = Fans {0}
+CAR_WINS_PODIUMS [w=200] = Wins {0}  podiums {1}
+CAR_PB [w=100] = Best N/L/F
+CAR_STANDINGS [big,w=300] = Standings
+CAR_SEASON_N [big,w=300] = Season {0}
+CAR_TRAINING [big,w=300] = Training
+CAR_TRAIN_LEFT [w=280] = Training sessions this week: {0}
+CAR_TRAIN_REST = Rest
+CAR_PRACTICE = Practice jumps on the next hill
+CAR_TRAIN_HELP [wrap,max=160] = Every session raises a stat but makes you tired. Tired legs jump short: rest before the big days.
+CAR_TRAIN_DONE [w=280] = {0} {1}
+CAR_EQUIPMENT [big,w=300] = Equipment
+CAR_SHOP_SKIS = Skis
+CAR_SHOP_SUIT = Suit
+CAR_SHOP_BINDINGS = Bindings
+CAR_SHOP_COACH = Coach
+CAR_WAX = Wax
+CAR_WAX_0 [w=120] = Very cold
+CAR_WAX_1 [w=120] = Cold
+CAR_WAX_2 [w=120] = Mild
+CAR_WAX_3 [w=120] = Wet
+CAR_AGGRESSIVE = Aggressive suit
+CAR_SNOW_TEMP [w=280] = Snow at the next event: {0} C
+CAR_SHOP_HELP [wrap,max=200] = Skis make the inrun faster, the suit carries you further, bindings keep you steady, a better coach makes training count. An aggressive suit flies, until suit control measures it.
+CAR_NOT_STARTED [w=290] = You did not start
+CAR_CANCELLED [w=290] = Cancelled because of the wind
+CAR_RES_RANK [big,w=300,arg=40] = Place {0} of {1}
+CAR_RES_POINTS [w=290] = {0} points, best jump {1} m
+CAR_RES_CUP_PTS [w=290] = +{0} {1} points
+CAR_RES_PRIZE = Prize money
+CAR_MEDAL_GOLD [big,w=300] = Gold medal!
+CAR_MEDAL_SILVER [big,w=300] = Silver medal!
+CAR_MEDAL_BRONZE [big,w=300] = Bronze medal!
+CAR_RES_PB [w=290] = Personal best!
+CAR_RES_FIRST_WIN [w=290] = Your first win!
+CAR_RES_FIRST_POINTS [w=290] = Your first points!
+CAR_RES_DSQ_SUIT [w=290] = Disqualified at suit control
+CAR_RES_TOUR_WIN [w=290] = You win the Four Hills Tour!
+CAR_RES_TOUR_LEAD [w=290] = You lead the Four Hills Tour
+CAR_RES_WINNER [w=290] = Winner: {0}
+CAR_RES_CALLUP [w=290] = Called up to the World Cup!
+CAR_RES_DROPPED [w=290] = Back to the Continental Cup
+CAR_LETTER_CALLUP [big,w=300] = A letter!
+CAR_LETTER_DROPPED [big,w=300] = A letter...
+CAR_LETTER_CALLUP_TEXT [wrap,max=250] = Dear {0}, the {1} coaching staff has watched your jumps with great interest. From the next event you are part of our World Cup team. Pack your best suit and do not forget the wax.
+CAR_LETTER_DROPPED_TEXT [wrap,max=250] = Dear {0}, the {1} coaching staff thanks you for your efforts. You will now gather confidence in the Continental Cup. The door stays open - jump through it again.
+CAR_SEASON_END [big,w=300] = Season {0} is over
+CAR_SEASON_RANK [big,w=300,arg=40] = Rank {0}, {1} points
+CAR_SEASON_TOUR [w=290] = Four Hills Tour: place {0}
+CAR_SEASON_TOP3 [w=290] = Season podium
+CAR_TROPHY_OVERALL [w=290] = Overall World Cup winner!
+CAR_TROPHY_CC [w=290] = Continental Cup winner!
+CAR_TROPHY_TOUR [w=290] = Four Hills Tour champion!
+CAR_TROPHY_WCH [w=290] = World champion!
+CAR_TROPHY_SFWC [w=290] = Ski flying world champion!
+CAR_TROPHY_OLY [w=290] = Olympic champion!
+CAR_RETIRE_TITLE [big,w=300] = Career over
+CAR_RETIRE_SEASONS [w=290] = {0} seasons, retired at {1}
+CAR_RETIRE_MEDALS [w=304] = Medals: {0} gold  {1} silver  {2} bronze
+CAR_RETIRE_BEST [w=290] = Best overall rank: {0} ({1})
+CAR_EFF_MORALE [w=60] = Morale
+CAR_EFF_FANS [w=60] = Fans
+CAR_EFF_SPONSOR [w=60] = Sponsor
+CAR_EFF_COACH [w=60] = Coach
+CAR_HUB_SEASON [w=170] = Season {0}/16  {1}
+CAR_HUB_EVENT_N [w=110] = {0}/{1}
+CAR_NOT_SELECTED [w=150] = Not selected
+CAR_HOME [w=150] = Home event!
+CAR_COMPETE = Compete
+CAR_WATCH_EVENT = Watch the event
+CAR_SIMULATE = Simulate the event
+CAR_SEASON_CLOSE = Close the season
+CAR_PROFILE = Profile
+CAR_CALENDAR = Calendar
+CAR_SAVE_QUIT = Save and quit
+CAR_HUB_POINTS [w=290] = Season points {0}  wins {1}
+CAR_CONTINUE = Continue the career
+CAR_NEW = Start a new career
+CAR_KIT = Kit colours
+CAR_LENGTH = Season length
+CAR_SHORT [w=100] = Short
+CAR_FULL [w=100] = Full
+CAR_INTRO [wrap,max=200] = 16 seasons. You start at 17 in the Continental Cup. Jump well and the national coach will call. World Championships, ski flying and the Olympics wait.

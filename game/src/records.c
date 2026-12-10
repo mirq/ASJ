@@ -8,7 +8,7 @@
 #define RECORD_BYTES (4 + RECORDS_NAME_LEN + 1)
 #define FILE_BYTES (4 + 2 + RECORDS_HILLS * RECORD_BYTES + 4)
 
-tHillRecord g_pRecords[RECORDS_HILLS];
+tRecordEntry g_pRecords[RECORDS_HILLS];
 
 void recordsLoad(void) {
 	UBYTE pBuf[FILE_BYTES];
@@ -54,7 +54,7 @@ UBYTE recordsCheck(UBYTE ubHill, fix16_t fDistance, const char *szName, UBYTE ub
 	if(ubHill >= RECORDS_HILLS || fDistance <= g_pRecords[ubHill].fDistance) {
 		return 0;
 	}
-	tHillRecord *pR = &g_pRecords[ubHill];
+	tRecordEntry *pR = &g_pRecords[ubHill];
 	pR->fDistance = fDistance;
 	UBYTE i = 0;
 	for(; i < RECORDS_NAME_LEN - 1 && szName && szName[i]; ++i) {

@@ -92,16 +92,17 @@ Status legend: `[ ]` open, `[~]` in progress, `[x]` done (verified as noted).
 - [ ] `sfx.c` hooks in jump + menus; frame time re-measured
 
 ### Phase 4 - rivals and single competition
-- [ ] `tools/data/roster.txt` (real names, nation, skill, form, age)
-- [ ] `tools/make_ai_model.c`: distance/style distribution per hill, wind
-      and skill from the real physics + bot -> `ai_model_data.c`
-- [ ] competition rules: qualification, round 1 (50), final (30, reverse
-      order), results ticker, skip / watch the best in 3D
-- [ ] single competition on one hill or a tour of several
+- [x] `tools/data/roster.txt` (real names, nation, skill, birth year, tier; 119 jumpers / 24 nations, draft from memory - the user corrects it; `tools/make_data.py` -> roster_data.c; also name pools for rookies)
+- [x] `tools/make_ai_model.c`: distance + takeoff speed per hill x skill x wind
+      from the real physics + bot -> `ai_model_data.c` (style / noise in `ai_model.c`)
+- [~] competition rules: qualification, round 1 (50), final (30, reverse
+      order) done in `comp.c` (logic); results ticker and skip / watch the
+      best in 3D = UI, open
+- [~] single competition on one hill or a tour of several (`comp.c` + `tourAdd`; logic done, UI open)
 
 ### Phase 5 - team competition, training
-- [ ] team event: 4 per nation, 8 nations to the final round, one or more
-      hills
+- [~] team event: 4 per nation, 8 nations to the final round (`comp.c`
+      COMP_TEAM; logic done, UI open)
 - [ ] training mode: any hill / gate / wind preset, all indicators
       switchable, instant retry
 
@@ -113,26 +114,27 @@ Status legend: `[ ]` open, `[~]` in progress, `[x]` done (verified as noted).
 - [ ] host test: a recorded replay reproduces the distance exactly
 
 ### Phase 7 - career core
-- [ ] calendar (Continental Cup, World Cup, tour, championship per cycle)
-- [ ] tiers: Continental Cup start (age 17) -> call-up -> World Cup;
-      relegation on bad form
-- [ ] national team selection (4 best by form) for team events and
-      championships
-- [ ] simulate-event option
-- [ ] save / load (two alternating files, never lose a career)
-- [ ] `tools/host_career.c`: 16 seasons x 1000 runs, sanity checks,
-      save round trip
+- [x] calendar (Continental Cup, World Cup, tour, championship per cycle) - `calendar.c` (logic)
+- [x] tiers: Continental Cup start (age 17) -> call-up -> World Cup;
+      relegation on bad form - `career.c` (logic)
+- [x] national team selection (4 best by form) for team events and
+      championships - `career.c` (logic)
+- [x] simulate-event option (`careerSimulateEvent`; UI option open)
+- [~] save / load: `save.c` (3706 bytes, version + checksum + seq counter) done;
+      the two alternating files = UI / fileio, open
+- [x] `tools/host_career.c`: 16 seasons x 1020 runs, sanity checks,
+      save round trip, determinism - ALL OK
 
 ### Phase 8 - career depth
-- [ ] stats: takeoff, flight, landing, nerves, fitness, form; training
-      weeks, fatigue, age curve
-- [ ] equipment: skis, suit, bindings, wax per snow temperature; suit
-      check risk (DSQ)
-- [ ] money, sponsors, fans, coach trust
-- [ ] random events (DSQ for equipment, gate change, round cancelled,
-      illness, lost luggage, sponsor offer, new coach, press rumour)
-- [ ] post-jump interviews: ~40 situations x 3 answers x 3 languages,
-      funny, effects on morale / fans / sponsor / coach
+- [x] stats: takeoff, flight, landing, nerves, fitness, form; training
+      sessions, fatigue, age curve (logic; screens open)
+- [x] equipment: skis, suit, bindings, wax per snow temperature; suit
+      check risk (DSQ) (logic; shop screen open)
+- [x] money, sponsors, fans, coach trust (logic)
+- [x] random events: 18 events in `events.c` (logic; texts / screens open)
+- [~] post-jump interviews: 36 situations x 3 answers, effects on morale /
+      fans / sponsor / coach done in `interview.c` (logic); the texts in
+      3 languages are written by another agent, open
 
 ### Phase 9 - polish
 - [ ] title screen, records, medal cabinet, retirement summary
@@ -158,3 +160,14 @@ Status legend: `[ ]` open, `[~]` in progress, `[x]` done (verified as noted).
   colours in jump.c. ACE moved to a pinned submodule. Verified: host_sim
   ALL OK, Amiga build, FS-UAE bot jump K120 130.0 m telemark, results ->
   next jump, F2 bot persists. Next: menu view + state switching.
+- 2026-12-10: phases 4/5/7/8 LOGIC (no UI): two new hills (idx 6 K125 HS140
+  SILVER BASIN, idx 7 K200 HS240 FROST ARENA; gates re-tuned, host_sim ALL OK
+  on 8 hills, ribbon check 0 bad frames), roster + venues data and
+  `tools/make_data.py`, `ai_model` (skill -> mods, measured table, noise /
+  falls / style), `comp` (individual, quali, 30-cut finals, flying 4 rounds,
+  teams, tour), `career` (16 seasons, rivals evolve, stats / training /
+  equipment / money, records, call-up / relegation, selection), `events`
+  (18), `interview` (36 situations), `save` (3706 bytes). API:
+  `docs/career_api.md`. host_comp and host_career (1020 careers) ALL OK.
+  Next: UI screens for all of it (menus, event flow, shop, standings),
+  interview / event texts, two-file save handling in fileio.

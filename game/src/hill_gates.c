@@ -8,6 +8,8 @@ const fix16_t g_pHillGateS[] = {
 	3440640, // GRANITE RIDGE, 52.5 m below the inrun top
 	2654208, // ICE FALLS, 40.5 m below the inrun top
 	1966080, // THUNDER PEAK, 30.0 m below the inrun top
+	3538944, // SILVER BASIN, 54.0 m below the inrun top
+	2457600, // FROST ARENA, 37.5 m below the inrun top
 };
 
 // points per m/s of average headwind (FIS-like wind compensation)
@@ -18,6 +20,8 @@ const fix16_t g_pHillWindPts[] = {
 	501351, // GRANITE RIDGE, 7.65
 	845412, // ICE FALLS, 12.90
 	1572860, // THUNDER PEAK, 24.00
+	530842, // SILVER BASIN, 8.10
+	1081341, // FROST ARENA, 16.50
 };
 
 // points per metre the start is lowered
@@ -28,4 +32,6 @@ const fix16_t g_pHillGatePts[] = {
 	294912, // GRANITE RIDGE, 4.50
 	196607, // ICE FALLS, 3.00
 	206437, // THUNDER PEAK, 3.15
+	294912, // SILVER BASIN, 4.50
+	206437, // FROST ARENA, 3.15
 };

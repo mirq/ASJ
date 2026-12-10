@@ -1,0 +1,86 @@
+# ASJ venues and season calendar templates (real places, own hill profiles).
+# Hill profile indices: 0 K50, 1 K75, 2 K95 (normal), 3 K120, 4 K185 (flying),
+# 5 K250 (fantasy), 6 K125 (large), 7 K200 (flying). '-' = no such hill.
+#
+# @VENUE name | nation | normal | large | flying
+# @WC  week | kind | venue[/alternative venue per season] | tour stage 0-4 | short 0/1
+# @CC  week | kind | venue[/alt...]
+#   kind: NH LH FH = individual, TLH TFH = team (4 x 2 rounds)
+#   alternatives are picked by season number (season % count)
+# @HOSTS WCH|SFWC|OLY | venues in order of occurrence (seasons 1,3,5.. / 2,4,.. / 4,8,..)
+
+@VENUE Ruka (Kuusamo) | FIN | 2 | 3 | -
+@VENUE Lillehammer | NOR | 2 | 3 | -
+@VENUE Wisła | POL | 2 | 6 | -
+@VENUE Titisee-Neustadt | GER | - | 6 | -
+@VENUE Klingenthal | GER | 2 | 6 | -
+@VENUE Engelberg | SUI | - | 6 | -
+@VENUE Oberstdorf | GER | 2 | 6 | 7
+@VENUE Garmisch-Partenkirchen | GER | - | 6 | -
+@VENUE Innsbruck | AUT | 2 | 3 | -
+@VENUE Bischofshofen | AUT | - | 6 | -
+@VENUE Zakopane | POL | 2 | 3 | -
+@VENUE Sapporo | JPN | 2 | 3 | -
+@VENUE Willingen | GER | - | 6 | -
+@VENUE Lake Placid | USA | 2 | 3 | -
+@VENUE Lahti | FIN | 2 | 3 | -
+@VENUE Oslo Holmenkollen | NOR | - | 3 | -
+@VENUE Trondheim | NOR | 2 | 3 | -
+@VENUE Vikersund | NOR | - | - | 7
+@VENUE Planica | SLO | 2 | 6 | 7
+@VENUE Bad Mitterndorf (Kulm) | AUT | - | - | 4
+@VENUE Predazzo | ITA | 2 | 3 | -
+@VENUE Harrachov | CZE | - | - | 4
+@VENUE Falun | SWE | 2 | 3 | -
+@VENUE Seefeld | AUT | 2 | - | -
+@VENUE Zhangjiakou | CHN | 2 | 3 | -
+@VENUE Pyeongchang | KOR | 2 | 3 | -
+@VENUE Kranj | SLO | 2 | - | -
+@VENUE Szczyrk | POL | 2 | 3 | -
+@VENUE Brotterode | GER | - | 3 | -
+@VENUE Iron Mountain | USA | - | 3 | -
+@VENUE Rena | NOR | - | 6 | -
+@VENUE Râșnov | ROU | 2 | 3 | -
+@VENUE Almaty | KAZ | 2 | 3 | -
+@VENUE Park City | USA | - | 3 | -
+@VENUE Whistler | CAN | 2 | 3 | -
+@VENUE Erzurum | TUR | 2 | 3 | -
+@VENUE Hinzenbach | AUT | 2 | 3 | -
+
+# World Cup: 16 individual events (4-event Four Hills tour) + 3 team events
+@WC 1 | LH | Ruka (Kuusamo) | 0 | 1
+@WC 2 | LH | Lillehammer/Wisła | 0 | 0
+@WC 3 | LH | Klingenthal | 0 | 0
+@WC 3 | TLH | Klingenthal | 0 | 0
+@WC 4 | LH | Engelberg | 0 | 1
+@WC 5 | LH | Titisee-Neustadt/Willingen | 0 | 0
+@WC 6 | LH | Oberstdorf | 1 | 1
+@WC 7 | LH | Garmisch-Partenkirchen | 2 | 1
+@WC 8 | LH | Innsbruck | 3 | 1
+@WC 9 | LH | Bischofshofen | 4 | 1
+@WC 10 | LH | Zakopane/Predazzo | 0 | 1
+@WC 11 | LH | Sapporo/Lake Placid | 0 | 0
+@WC 12 | FH | Vikersund | 0 | 0
+@WC 13 | LH | Willingen | 0 | 0
+@WC 13 | TLH | Willingen | 0 | 1
+@WC 14 | LH | Lahti | 0 | 0
+@WC 15 | LH | Oslo Holmenkollen | 0 | 0
+@WC 16 | LH | Trondheim | 0 | 0
+@WC 17 | FH | Planica | 0 | 1
+@WC 17 | TFH | Planica | 0 | 0
+
+# Continental Cup: 10 events
+@CC 1 | LH | Ruka (Kuusamo) | 0 | 0
+@CC 2 | LH | Rena | 0 | 0
+@CC 3 | LH | Brotterode | 0 | 0
+@CC 4 | NH | Szczyrk | 0 | 0
+@CC 5 | LH | Iron Mountain | 0 | 0
+@CC 6 | NH | Kranj | 0 | 0
+@CC 7 | LH | Râșnov | 0 | 0
+@CC 8 | NH | Zakopane | 0 | 0
+@CC 9 | LH | Planica | 0 | 0
+@CC 10 | LH | Hinzenbach/Almaty | 0 | 0
+
+@HOSTS WCH | Predazzo | Planica | Oberstdorf | Lahti | Falun | Trondheim | Zakopane | Lillehammer
+@HOSTS SFWC | Bad Mitterndorf (Kulm) | Vikersund | Planica | Oberstdorf | Harrachov | Bad Mitterndorf (Kulm) | Vikersund | Planica
+@HOSTS OLY | Predazzo | Sapporo | Lake Placid | Trondheim

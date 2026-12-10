@@ -425,6 +425,51 @@ screen-grab it; use the Xephyr test instance.
   three sprite colours into the palette AND the colour registers (the
   copper only touches 0..3, so they stay).
 
+## 0g. Career / competition logic (phases 4/5/7/8, 2026-12-10) - API: docs/career_api.md
+
+- **Files** (all pure logic, host-buildable, no libc: no struct copies of
+  big structs either, they compile to memcpy - use byte loops): `rng`,
+  `roster`, `calendar`, `ai_model`, `comp`, `career`, `events`, `interview`,
+  `save`. Generated: `roster_data.c` + `calendar_data.c`
+  (`python3 tools/make_data.py` from `tools/data/roster.txt` /
+  `venues.txt`), `ai_model_data.c` (`tools/make_ai_model.sh`, rerun after ANY
+  physics or hill change; `tools/host_sim.sh` fails when it is stale).
+  Hills: idx 6 K125 HS140, idx 7 K200 HS240 appended (0..5 unchanged).
+  `tools/ribbon_check.py` is stale (needs wind.c / wind.h copied, uses the old
+  ~/ace/ACE path and only 6 hills): run a patched copy; 8 hills = 0 bad frames.
+- **Skill -> physics** (`aiSkillToMods`): skill 100 = neutral mods (perfect
+  bot lands HS-2..HS-4 at the default gate), skill 0 = lift x0.91, push x0.80
+  AND inrun friction x1.15 (tied to the push level), landing tolerance x0.85,
+  instability x1.3 -> ~0.80-0.83 K on large hills (0.87 K on K95). Lift and
+  push alone could not get below 0.88 K without leaving the "few %" range.
+  Table result: skill 50 = 0.95 K, skill 80 ~ 1.05 K; wind +-1 m/s = +-5..9 m.
+  Frost Arena + 2 m/s headwind makes the perfect bot fall at 264 m (the
+  landing zone ends there): the jury lowers the gate 2 m per m/s headwind.
+- **Rival jump**: table (bilinear skill x wind) - gate slope x lowered metres
+  + N(0, 2..3 % K) + botched takeoff 4-6 % (-8..-15 %) + fall 1-2.5 % (+3 %/m
+  past HS) + landing by skill; winners land ~1.00 HS, 30th ~0.94 K in a
+  roster field (host_comp). Fall rate on K185/K200 ~2.3-2.6 %.
+- **Determinism**: every jump's RNG = hash(comp seed, round, slot), so
+  instant sims, watched rivals and replays of the same competition agree; the
+  career RNG state is in the save. `compNext` is idempotent until a result is
+  applied.
+- **Career balance** (host_career, 1020 careers): average human (skill bonus
+  0) is called up in season 3-4, WC top-10 from ~season 7 (60-75 % later),
+  rank ~9; strong human (+8) called up in 2-3, rank 5-7, ~8 wins; weak (-10)
+  called up in 5-6, rank ~22. Rival top-10 mean skill held at ~90 by a
+  calibration in `evolveRivals` (rookies alone let the field decay);
+  WC tier mean ~71-78. Money 115k / 240k / 400k per career (weak / average /
+  strong) vs. 540k for the full shop: tune `s_pPrizeWc`, `s_pShopPrice`.
+- **Pitfalls found**: a call-up / relegation resets the season points (a
+  tier change leaves the standings empty at the last event: do not assert on
+  filled standings); `tCompDef` copies must not use `*a = *b` on the Amiga
+  build; the roster has more WC-level names than the 48 WC slots (the tier is
+  re-assigned by skill every season, the player does not take a slot).
+- **Open**: equipment -> equivalent skill (`careerPlayerSkill`) is a rough
+  match to the mods (+1.2 / +1.7 / +0.7 skill per skis / suit / bindings
+  level, +3.3 aggressive suit), not measured; the roster is a draft from
+  memory (2024/25 field, the user corrects it).
+
 ## 0a. Experiment: hill + jumper only (2026-12-09)
 
 F4 (debug, cycles; F1 shows `M<n> FPS x MIN y`, fps measured over 50-vblank

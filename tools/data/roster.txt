@@ -1,0 +1,225 @@
+# ASJ roster - fan project, real ski jumpers (draft from memory, season
+# ~2024/25; the user corrects this file, then run: python3 tools/make_data.py)
+#
+# @NATION CODE | rookie weight (how many new jumpers this nation produces)
+# CODE | Full Name | birth year | skill 0-100 | tier WC / CC
+#   skill: 100 = the best in the world (the perfect bot at the default gate)
+# @FIRST CODE | comma separated first names   (generated rookies)
+# @LAST CODE  | comma separated last names
+# UTF-8 with diacritics; the game stores upper case ISO-8859-2.
+
+@NATION POL | 8
+@NATION GER | 8
+@NATION AUT | 8
+@NATION NOR | 8
+@NATION FIN | 4
+@NATION SWE | 1
+@NATION SLO | 7
+@NATION JPN | 6
+@NATION KOR | 1
+@NATION SUI | 4
+@NATION CZE | 4
+@NATION ITA | 3
+@NATION FRA | 2
+@NATION ROU | 1
+@NATION USA | 3
+@NATION CAN | 2
+@NATION KAZ | 2
+@NATION BUL | 1
+@NATION EST | 2
+@NATION UKR | 1
+@NATION SVK | 1
+@NATION NED | 1
+@NATION TUR | 1
+@NATION CHN | 2
+
+# ---- Poland
+POL | Dawid Kubacki | 1990 | 89 | WC
+POL | Piotr Żyła | 1987 | 85 | WC
+POL | Kamil Stoch | 1987 | 83 | WC
+POL | Aleksander Zniszczoł | 1994 | 85 | WC
+POL | Paweł Wąsek | 1999 | 87 | WC
+POL | Jakub Wolny | 1995 | 78 | WC
+POL | Maciej Kot | 1991 | 79 | WC
+POL | Stefan Hula | 1986 | 70 | CC
+POL | Andrzej Stękała | 1995 | 74 | WC
+POL | Klemens Murańka | 1994 | 68 | CC
+POL | Kacper Juroszek | 2000 | 62 | CC
+POL | Tomasz Pilch | 2000 | 60 | CC
+POL | Jan Habdas | 2003 | 58 | CC
+POL | Szymon Jojko | 2005 | 52 | CC
+# ---- Germany
+GER | Andreas Wellinger | 1995 | 94 | WC
+GER | Karl Geiger | 1993 | 90 | WC
+GER | Pius Paschke | 1990 | 92 | WC
+GER | Philipp Raimund | 2000 | 91 | WC
+GER | Stephan Leyhe | 1992 | 84 | WC
+GER | Markus Eisenbichler | 1991 | 83 | WC
+GER | Felix Hoffmann | 1997 | 72 | WC
+GER | Constantin Schmid | 1999 | 74 | WC
+GER | Martin Hamann | 1997 | 72 | CC
+GER | Luca Roth | 2000 | 66 | CC
+GER | Justin Lisso | 2002 | 62 | CC
+GER | Adrian Sell | 2001 | 55 | CC
+# ---- Austria
+AUT | Stefan Kraft | 1993 | 96 | WC
+AUT | Jan Hörl | 1998 | 94 | WC
+AUT | Daniel Tschofenig | 2002 | 94 | WC
+AUT | Michael Hayböck | 1991 | 82 | WC
+AUT | Manuel Fettner | 1985 | 78 | WC
+AUT | Maximilian Ortner | 2002 | 77 | WC
+AUT | Clemens Aigner | 1993 | 75 | WC
+AUT | Jonas Schuster | 2002 | 70 | CC
+AUT | Stefan Rainer | 1999 | 66 | CC
+AUT | Niklas Bachlinger | 2002 | 64 | CC
+AUT | Ulrich Wohlgenannt | 1994 | 68 | CC
+AUT | Markus Müller | 2003 | 56 | CC
+# ---- Norway
+NOR | Johann André Forfang | 1995 | 92 | WC
+NOR | Marius Lindvik | 1998 | 93 | WC
+NOR | Halvor Egner Granerud | 1996 | 93 | WC
+NOR | Robert Johansson | 1990 | 80 | WC
+NOR | Kristoffer Sundal | 1999 | 82 | WC
+NOR | Daniel-André Tande | 1993 | 80 | WC
+NOR | Robin Pedersen | 1996 | 76 | WC
+NOR | Sander Vossan Eriksen | 2000 | 70 | CC
+NOR | Benjamin Østvold | 2000 | 66 | CC
+NOR | Fredrik Villumstad | 1999 | 64 | CC
+NOR | Isak Andreas Langmo | 2003 | 62 | CC
+NOR | Andreas Granerud Buskum | 1996 | 68 | CC
+# ---- Slovenia
+SLO | Anže Lanišek | 1996 | 97 | WC
+SLO | Timi Zajc | 2000 | 90 | WC
+SLO | Domen Prevc | 1999 | 91 | WC
+SLO | Peter Prevc | 1992 | 78 | WC
+SLO | Lovro Kos | 1999 | 85 | WC
+SLO | Cene Prevc | 1996 | 82 | WC
+SLO | Žiga Jelar | 1997 | 76 | WC
+SLO | Anže Semenič | 1993 | 70 | CC
+SLO | Jan Bombek | 2001 | 58 | CC
+SLO | Maj Mihelič | 2003 | 54 | CC
+# ---- Japan
+JPN | Ryōyū Kobayashi | 1996 | 98 | WC
+JPN | Yukiya Satō | 1995 | 86 | WC
+JPN | Ren Nikaidō | 1997 | 78 | WC
+JPN | Naoki Nakamura | 1996 | 80 | WC
+JPN | Junshirō Kobayashi | 1991 | 76 | WC
+JPN | Daiki Itō | 1985 | 70 | CC
+JPN | Keiichi Satō | 1997 | 72 | CC
+JPN | Taku Takeuchi | 1987 | 62 | CC
+JPN | Yuken Iwasa | 2001 | 58 | CC
+# ---- Switzerland
+SUI | Gregor Deschwanden | 1991 | 80 | WC
+SUI | Killian Peier | 1995 | 82 | WC
+SUI | Simon Ammann | 1981 | 66 | CC
+SUI | Dominik Peter | 2001 | 70 | CC
+SUI | Felix Trunz | 2001 | 56 | CC
+SUI | Sandro Hauswirth | 2000 | 58 | CC
+# ---- Finland
+FIN | Antti Aalto | 1995 | 78 | WC
+FIN | Niko Kytösaho | 1999 | 72 | CC
+FIN | Ville Larinto | 1990 | 68 | CC
+FIN | Eetu Nousiainen | 2001 | 66 | CC
+FIN | Vilho Palosaari | 2000 | 58 | CC
+FIN | Kasperi Valto | 2002 | 50 | CC
+# ---- Czech Republic
+CZE | Filip Sakala | 1996 | 76 | WC
+CZE | Viktor Polášek | 1997 | 70 | CC
+CZE | Roman Koudelka | 1989 | 68 | CC
+CZE | Vojtěch Štursa | 1995 | 66 | CC
+CZE | Čestmír Kožíšek | 1991 | 62 | CC
+CZE | Radek Rýdl | 1999 | 55 | CC
+# ---- Italy
+ITA | Giovanni Bresadola | 2001 | 70 | CC
+ITA | Alex Insam | 1997 | 66 | CC
+ITA | Sebastian Colloredo | 1987 | 62 | CC
+ITA | Federico Cecon | 2001 | 54 | CC
+ITA | Daniele Varesco | 1995 | 52 | CC
+# ---- USA
+USA | Casey Larson | 1998 | 62 | CC
+USA | Decker Dean | 2000 | 62 | CC
+USA | Kevin Bickner | 1996 | 62 | CC
+USA | Patrick Gasienica | 1998 | 50 | CC
+USA | Tate Frantz | 2002 | 48 | CC
+# ---- Canada
+CAN | Mackenzie Boyd-Clowes | 1991 | 64 | CC
+CAN | Matthew Soukup | 1997 | 56 | CC
+# ---- Kazakhstan
+KAZ | Danil Vassilyev | 1999 | 58 | CC
+KAZ | Sergey Tkachenko | 1999 | 54 | CC
+KAZ | Danil Sadreev | 2000 | 52 | CC
+# ---- Bulgaria
+BUL | Vladimir Zografski | 1993 | 60 | CC
+# ---- Estonia
+EST | Artti Aigro | 1999 | 62 | CC
+EST | Kaarel Nurmsalu | 1991 | 56 | CC
+EST | Siim-Tanel Sammelselg | 1993 | 50 | CC
+# ---- Ukraine
+UKR | Yevhen Marusiak | 1998 | 50 | CC
+UKR | Vitaliy Kalinichenko | 1993 | 46 | CC
+# ---- France
+FRA | Valentin Foubert | 2002 | 56 | CC
+FRA | Paul Brasme | 1999 | 54 | CC
+FRA | Enzo Milesi | 2002 | 50 | CC
+# ---- Romania
+ROU | Daniel Andrei Cacina | 2001 | 52 | CC
+ROU | Mihnea Spulber | 2000 | 48 | CC
+# ---- South Korea
+KOR | Choi Seou | 1982 | 44 | CC
+KOR | Kim Hyun-ki | 1983 | 40 | CC
+# ---- China
+CHN | Song Qiwu | 1995 | 44 | CC
+CHN | Zhang Xin | 2000 | 40 | CC
+# ---- Turkey
+TUR | Fatih Arda Ipcioglu | 1997 | 46 | CC
+TUR | Muhammed Ali Bedir | 1998 | 44 | CC
+
+# ---- name pools for generated rookies
+@FIRST POL | Adam, Piotr, Marek, Tomasz, Michał, Łukasz, Krzysztof, Jakub, Bartosz, Dominik, Mateusz, Kacper
+@LAST  POL | Nowak, Kowalczyk, Wiśniewski, Mazur, Krawczyk, Zając, Pawlak, Michalski, Sikora, Baran, Rutkowski, Wrona
+@FIRST GER | Lukas, Jonas, Felix, Maximilian, Tobias, Moritz, Florian, Niklas, Fabian, Leon, Paul, Tim
+@LAST  GER | Müller, Schneider, Fischer, Weber, Becker, Hoffmann, Koch, Richter, Wolf, Neumann, Braun, Hartmann
+@FIRST AUT | Lorenz, Matthias, Thomas, Andreas, Sebastian, Dominik, Florian, Patrick, Gregor, Simon, Elias, Johannes
+@LAST  AUT | Gruber, Huber, Bauer, Wagner, Pichler, Steiner, Moser, Mayer, Hofer, Leitner, Berger, Fuchs
+@FIRST NOR | Håkon, Magnus, Sondre, Eirik, Kristian, Jørgen, Andreas, Lars, Mathias, Henrik, Sindre, Tobias
+@LAST  NOR | Hansen, Johansen, Olsen, Larsen, Andersen, Pedersen, Nilsen, Kristiansen, Jensen, Karlsen, Berg, Haugen
+@FIRST FIN | Juho, Mikko, Antti, Jani, Tuomas, Eero, Joni, Aleksi, Ville, Henri, Oskari, Teemu
+@LAST  FIN | Korhonen, Virtanen, Mäkinen, Nieminen, Hämäläinen, Laine, Heikkinen, Koskinen, Järvinen, Lehtonen, Salminen, Mäkelä
+@FIRST SWE | Erik, Oskar, Linus, Viktor, Emil, Johan, Anton, Filip, Axel, Nils
+@LAST  SWE | Andersson, Johansson, Karlsson, Nilsson, Eriksson, Larsson, Olsson, Persson, Svensson, Gustafsson
+@FIRST SLO | Luka, Nejc, Žan, Jaka, Rok, Gašper, Matic, Tilen, Blaž, Urban, Klemen, Miha
+@LAST  SLO | Novak, Horvat, Kovačič, Krajnc, Zupan, Potočnik, Mlakar, Vidmar, Kos, Golob, Turk, Žagar
+@FIRST JPN | Haruki, Shōta, Takumi, Kenji, Daisuke, Ryūta, Kōhei, Yūto, Hiroki, Sōta, Tatsuya, Naoya
+@LAST  JPN | Sato, Suzuki, Takahashi, Tanaka, Watanabe, Ito, Yamamoto, Nakamura, Kobayashi, Kato, Yoshida, Hayashi
+@FIRST KOR | Min-jun, Seo-jun, Ji-ho, Hyun-woo, Dong-hyun, Sung-min
+@LAST  KOR | Kim, Lee, Park, Choi, Jung, Kang, Cho, Yoon
+@FIRST SUI | Luca, Noah, Nico, Jan, Fabio, Gian, Sven, Reto, Dario, Elias
+@LAST  SUI | Müller, Meier, Schmid, Keller, Weber, Huber, Frei, Baumann, Gerber, Brunner
+@FIRST CZE | Jan, Tomáš, Lukáš, Martin, Ondřej, Jakub, David, Matěj, Michal, Filip
+@LAST  CZE | Novák, Svoboda, Novotný, Dvořák, Černý, Procházka, Kučera, Veselý, Horák, Němec
+@FIRST ITA | Marco, Luca, Matteo, Andrea, Davide, Simone, Alessio, Stefano, Paolo, Nicola
+@LAST  ITA | Rossi, Russo, Ferrari, Esposito, Bianchi, Romano, Colombo, Ricci, Marino, Greco
+@FIRST FRA | Hugo, Théo, Lucas, Maxime, Antoine, Mathis, Julien, Romain, Clément, Baptiste
+@LAST  FRA | Martin, Bernard, Dubois, Thomas, Robert, Petit, Durand, Leroy, Moreau, Simon
+@FIRST ROU | Andrei, Mihai, Ionuț, Alexandru, Cătălin, Bogdan, Radu, Vlad
+@LAST  ROU | Popescu, Ionescu, Popa, Stan, Dumitru, Gheorghe, Matei, Constantin
+@FIRST USA | Tyler, Jake, Ryan, Cody, Austin, Dylan, Logan, Ethan, Mason, Caleb
+@LAST  USA | Smith, Johnson, Miller, Davis, Wilson, Anderson, Taylor, Thomas, Moore, Jackson
+@FIRST CAN | Liam, Ethan, Noah, Owen, Mathieu, Olivier, Connor, Brandon
+@LAST  CAN | Roy, Tremblay, Gagnon, Campbell, Stewart, MacDonald, Wilson, Bouchard
+@FIRST KAZ | Nurlan, Daniyar, Ruslan, Alikhan, Yerlan, Marat, Timur, Bauyrzhan
+@LAST  KAZ | Sadykov, Akhmetov, Nurmukhambetov, Karimov, Ismailov, Tulegenov, Zhumabekov, Omarov
+@FIRST BUL | Georgi, Ivan, Dimitar, Nikolay, Petar, Stefan, Plamen, Hristo
+@LAST  BUL | Ivanov, Georgiev, Dimitrov, Petrov, Todorov, Kolev, Stoyanov, Angelov
+@FIRST EST | Kristjan, Marko, Andres, Mihkel, Rasmus, Karl, Siim, Taavi
+@LAST  EST | Tamm, Saar, Sepp, Mägi, Kask, Kukk, Rebane, Ilves
+@FIRST UKR | Oleksandr, Andriy, Dmytro, Serhiy, Taras, Maksym, Bohdan, Vasyl
+@LAST  UKR | Melnyk, Shevchenko, Boyko, Kovalenko, Bondarenko, Tkachenko, Kravchenko, Oliynyk
+@FIRST SVK | Peter, Martin, Marek, Jozef, Tomáš, Michal, Juraj, Matúš
+@LAST  SVK | Horváth, Kováč, Varga, Tóth, Nagy, Baláž, Szabó, Molnár
+@FIRST NED | Daan, Sem, Luuk, Bram, Jesse, Thijs, Ruben, Stijn
+@LAST  NED | de Jong, Jansen, de Vries, van den Berg, Bakker, Visser, Smit, Meijer
+@FIRST TUR | Emre, Burak, Mehmet, Ahmet, Mustafa, Can, Kerem, Yusuf
+@LAST  TUR | Yilmaz, Kaya, Demir, Sahin, Celik, Yildiz, Aydin, Ozturk
+@FIRST CHN | Wei, Jun, Hao, Lei, Yang, Chen, Bo, Tao
+@LAST  CHN | Wang, Li, Zhang, Liu, Chen, Yang, Zhao, Huang

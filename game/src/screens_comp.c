@@ -300,7 +300,11 @@ static void runJump(UBYTE isWatch) {
 
 static void advance(void) {
 	UBYTE ubE = 0;
+	UBYTE ubRoundBefore = g_sComp.ubRound;
 	tCompNext eN = compNext(&g_sComp, &ubE);
+	if(g_sComp.ubRound != ubRoundBefore) {
+		header(); // a new round started
+	}
 	if(eN == COMP_NEXT_JUMP) {
 		s_ubEntry = ubE;
 		if(compIsPlayer(&g_sComp, ubE)) {
