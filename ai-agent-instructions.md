@@ -403,7 +403,7 @@ screen-grab it; use the Xephyr test instance.
   `cmake -S game/deps/ace/tools -B game/deps/ace/tools/build`. After the
   switch an old `game-build` failed with "Unknown CMake command
   CPMAddPackage" (stale CPM cache): configure a fresh build dir.
-  `tools/host_sim.sh` takes `ACE_DIR=$PWD/game/deps/ace`.
+  `tools/host_sim.sh` uses the submodule by default (ACE_DIR overrides).
 - **binio.h**: all game files are big-endian, written / read byte-wise
   (`binPutU16/U32`, `binGetU16/U32`, `binChecksum`). host_sim checks the
   byte layout and the round trip.

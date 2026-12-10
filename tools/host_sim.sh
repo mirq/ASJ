@@ -3,7 +3,7 @@
 # --write-gates or -v 3). Run from anywhere.
 set -e
 cd "$(dirname "$0")/.."
-ACE=${ACE_DIR:-/home/mirek/ace/ACE}
+ACE=${ACE_DIR:-game/deps/ace}
 OUT=${TMPDIR:-/tmp}/asj_host_sim
 gcc -O2 -Wall -Wextra -DFIXMATH_NO_OVERFLOW -I game/src -I "$ACE/include" \
 	tools/host_sim.c game/src/jumper.c game/src/jumper_bot.c game/src/scoring.c \

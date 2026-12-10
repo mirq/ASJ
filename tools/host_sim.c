@@ -8,7 +8,7 @@
  *   host_sim -v N          trace the perfect jump on hill N
  *
  * Build & run from the repo root (see tools/host_sim.sh):
- *   ACE=/home/mirek/ace/ACE; gcc -O2 -Wall -Wextra -DFIXMATH_NO_OVERFLOW \
+ *   ACE=game/deps/ace; gcc -O2 -Wall -Wextra -DFIXMATH_NO_OVERFLOW \
  *     -I game/src -I $ACE/include tools/host_sim.c game/src/jumper.c \
  *     game/src/jumper_bot.c game/src/scoring.c game/src/hill.c \
  *     game/src/hill_data.c game/src/hill_gates.c game/src/trig.c \
