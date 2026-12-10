@@ -36,6 +36,7 @@ void resultsDestroy(void) {
 
 static void line(tBitMap *pBm, UWORD uwX, UWORD uwRow, char *sz, UBYTE ubColor) {
 	textSanitize(sz);
+	textClipWidth(sz, PANEL_W - 16);   // s_pTextBm is PANEL_W wide
 	if(sz[0]) { // empty string = zero-width blit = memory corruption
 		fontDrawStr(g_pFont, pBm, uwX, PANEL_Y + 3 + uwRow * 11, sz, ubColor, FONT_COOKIE, s_pTextBm);
 	}

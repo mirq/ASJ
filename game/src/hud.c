@@ -150,6 +150,8 @@ void hudSetText(UBYTE ubField, const char *szText) {
 	}
 	pField->szText[i] = '\0';
 	textSanitize(pField->szText);
+	// the text bitmap is 320 px wide: never let a string grow past its field
+	textClipWidth(pField->szText, pField->uwW);
 	blitRect(s_pBfr->pBack, pField->uwX, pField->uwY, pField->uwW, g_pFont->uwHeight, HCOL_BG);
 	if(pField->szText[0]) { // empty string = zero-width blit = memory corruption
 		fontDrawStr(

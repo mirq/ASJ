@@ -21,4 +21,10 @@ char *textAppendHalf(char *p, UWORD uwHalf);
 // zero-width blit = memory corruption (seen as a garbage screen).
 void textSanitize(char *sz);
 
+// Cuts sz so it is at most uwMaxW pixels wide in g_pFont (call after
+// textSanitize). fontDrawStr renders into a fixed-width text bitmap:
+// a wider string writes past it into chip RAM (seen as corrupted
+// bitplanes with the long F1 debug line).
+void textClipWidth(char *sz, UWORD uwMaxW);
+
 #endif // _ASJ_TEXT_H_

@@ -81,3 +81,16 @@ void textSanitize(char *sz) {
 		}
 	}
 }
+
+void textClipWidth(char *sz, UWORD uwMaxW) {
+	const tFont *pFont = g_pFont;
+	UWORD uwW = 0;
+	for(char *p = sz; *p; ++p) {
+		UBYTE ubGlyph = ((UBYTE)*p + 1 < pFont->ubChars) ? fontGlyphWidth(pFont, *p) : 0;
+		if(uwW + ubGlyph > uwMaxW) {
+			*p = '\0';
+			return;
+		}
+		uwW += ubGlyph + 1;
+	}
+}
