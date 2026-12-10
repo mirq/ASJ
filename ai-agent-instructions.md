@@ -514,6 +514,11 @@ screen-grab it; use the Xephyr test instance.
   the menu: 230 KB (Options shows CHIP / FAST). Keep big BSS buffers
   shared (one replay file buffer; the playback tReplay doubles as the
   studio's header scratch).
+- **fontDrawStr overflows its text bitmap**: the string is rendered into
+  the tTextBitMap first; a string wider than that bitmap writes past it
+  into chip RAM (corrupted jump bitplanes with a long F1 line). Every
+  HUD / results string goes through `textClipWidth` (text.c); ui.c skips
+  lines that do not fit the screen.
 - **Sprite DMA off leaves a stripe**: a sprite keeps showing its last
   data word on every line - uiLoad clears SPRxCTL / DATA / DATB.
 - **ACE disk files**: fileWriteBytes returns the ITEM count of a direct
