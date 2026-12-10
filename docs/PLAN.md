@@ -148,7 +148,8 @@ taken during the session. Open follow-ups are listed at the end.
       text where it sounds off
 - [ ] menu .mod (user supplies it): ptplayer music + loops share channels
 - [ ] balance pass from real play (host_career numbers in 0g)
-- [ ] stock 68000 / 1 MB: plays, but the jump runs at 6-9 fps
+- [ ] stock 68000 / 1 MB: runs (low-memory mode: smaller jumper cache,
+      no jingles), but the jump is 6-9 fps there
 
 ## Risks
 
@@ -187,3 +188,9 @@ taken during the session. Open follow-ups are listed at the end.
   and the sound generator by agents. All host tests ALL OK; flows checked
   in FS-UAE (training, single, team, career event -> interview, replay,
   ADF boot).
+- 2026-12-10: review (amiga-code-reviewer via venice/openai-gpt-62-sol;
+  the OpenAI route hit its usage limit): 1 blocker, 7 majors, 5 minors -
+  all fixed in 3813a20 (see its message). Stock A500 (chip only): crash
+  on the first jump fixed with a low-memory mode (ai-agent-instructions
+  0h); the jump now runs there with HUD, snow, start light.
+

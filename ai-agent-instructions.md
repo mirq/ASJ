@@ -506,6 +506,21 @@ screen-grab it; use the Xephyr test instance.
   step (after the start-light filter) plus the game speed; playback sets
   g_uwGameSpeed per step. Judge notes use the jump's random generator,
   so style can differ in playback; the distance must match (host test).
+- **Chip-only machines (stock A500, no fast RAM)**: exe + BSS (~400 KB)
+  share the 1 MB with all graphics. With the full-game data the jump view
+  failed to allocate (guru 4 on the first jump, then a garbage HUD).
+  `g_isLowMem` (game.c, fast RAM < 256 KB): 32-slot jumper cache (160
+  normally), jingles / cheer_big / gasp / fall not loaded. Free chip in
+  the menu: 230 KB (Options shows CHIP / FAST). Keep big BSS buffers
+  shared (one replay file buffer; the playback tReplay doubles as the
+  studio's header scratch).
+- **Sprite DMA off leaves a stripe**: a sprite keeps showing its last
+  data word on every line - uiLoad clears SPRxCTL / DATA / DATB.
+- **ACE disk files**: fileWriteBytes returns the ITEM count of a direct
+  fwrite for writes >= 512 bytes and never reports the final flush -
+  fileio writes in 256-byte chunks and verifies by reading back.
+  Directory calls (dir.c) need the blitter handed to the OS (floppy on
+  Kickstart 1.3): fileio wraps them in systemReleaseBlitterToOs.
 - **Emulator test tips**: the first key after boot is often lost (send a
   harmless key such as F9 first). `emu.sh grab` silently returns an old
   screenshot if FS-UAE did not take one; the opencode read tool caches by
