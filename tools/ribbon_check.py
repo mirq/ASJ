@@ -14,7 +14,7 @@ SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game', 'sr
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '/tmp/asj_ribbon')
 os.makedirs(OUT, exist_ok=True)
 for f in ['camera.c', 'camera.h', 'trig.c', 'trig.h', 'trig_data.c', 'hill.c', 'hill.h',
-		'hill_data.c', 'hill_gates.c', 'jumper.c', 'jumper.h', 'jumper_bot.c',
+		'hill_data.c', 'hill_gates.c', 'jumper.c', 'jumper.h', 'jumper_bot.c', 'wind.c', 'wind.h',
 		'jumper_bot.h', 'jumper_pose.h', 'fastfix.h']:
 	shutil.copy(os.path.join(SRC, f), os.path.join(OUT, f))
 open(os.path.join(OUT, 'game.h'), 'w').write('''#ifndef _GAME_SHIM_H_
@@ -152,15 +152,17 @@ harness = harness.replace('UWORD g_uwVecFillDropped;', 'UWORD g_uwVecFillDropped
 harness = harness.replace('''			if(iBad == 0) {''', '''			if(iBad == 0) {
 				g_isDbg = 1; vecFillPolyBegin(); addRibbonPolygon(0, s_uwRibbon - 1); g_isDbg = 0;''')
 open(os.path.join(OUT, 'harness.c'), 'w').write(harness)
-ACE = os.environ.get('ACE_DIR', '/home/mirek/ace/ACE')
+ACE = os.environ.get('ACE_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game', 'deps', 'ace'))
 srcs = ['harness.c', 'camera.c', 'trig.c', 'trig_data.c', 'hill.c', 'hill_data.c',
-	'hill_gates.c', 'jumper.c', 'jumper_bot.c']
+	'hill_gates.c', 'jumper.c', 'jumper_bot.c', 'wind.c']
 subprocess.check_call(['gcc', '-O1', '-w', '-DFIXMATH_NO_OVERFLOW', '-I', OUT, '-I',
 	os.path.join(ACE, 'include')] + [os.path.join(OUT, f) for f in srcs] +
 	[os.path.join(ACE, 'src/fixmath/fix16.c'), os.path.join(ACE, 'src/fixmath/fix16_sqrt.c'),
 	'-o', os.path.join(OUT, 'harness')])
 iFail = 0
-for h in range(6):
+import re
+HILLS = len(re.findall(r'\.szName = ', open(os.path.join(SRC, 'hill_data.c')).read()))
+for h in range(HILLS):
 	out = subprocess.run([os.path.join(OUT, 'harness'), str(h), '1'], capture_output=True,
 		text=True).stdout.strip().splitlines()
 	last = out[-1] if out else 'no output'
