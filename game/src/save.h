@@ -8,9 +8,9 @@
 
 #include "career.h"
 
-#define SAVE_VERSION 1
-#define CAREER_SAVE_SIZE 3706       // exact size of every save (checked by host_career)
-#define CAREER_SAVE_MAX 4096        // buffer size for the UI
+#define SAVE_VERSION 2   // 2: 224 rivals, waiting debutants, career from 2000/01
+#define CAREER_SAVE_SIZE 4730       // exact size of every save (checked by host_career)
+#define CAREER_SAVE_MAX 5120        // buffer size for the UI
 
 // Writes the career, returns the number of bytes (CAREER_SAVE_SIZE) or 0 if
 // ulMax is too small. pC->ulSeq is written as is: bump it first.

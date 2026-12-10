@@ -7,7 +7,7 @@
 # @CC  week | kind | venue[/alt...]
 #   kind: NH LH FH = individual, TLH TFH = team (4 x 2 rounds)
 #   alternatives are picked by season number (season % count)
-# @HOSTS WCH|SFWC|OLY | venues in order of occurrence (seasons 1,3,5.. / 2,4,.. / 4,8,..)
+# @HOSTS WCH|SFWC|OLY | venues in order of occurrence (seasons 1,3,5.. / 2,4,.. / 2,6,10,14 = 2002, 2006, 2010, 2014)
 
 @VENUE Ruka (Kuusamo) | FIN | 2 | 3 | -
 @VENUE Lillehammer | NOR | 2 | 3 | -
@@ -46,6 +46,9 @@
 @VENUE Whistler | CAN | 2 | 3 | -
 @VENUE Erzurum | TUR | 2 | 3 | -
 @VENUE Hinzenbach | AUT | 2 | 3 | -
+@VENUE Liberec | CZE | 2 | 6 | -
+@VENUE Pragelato | ITA | 2 | 6 | -
+@VENUE Sochi | RUS | 2 | 6 | -
 
 # World Cup: 16 individual events (4-event Four Hills tour) + 3 team events
 @WC 1 | LH | Ruka (Kuusamo) | 0 | 1
@@ -81,6 +84,7 @@
 @CC 9 | LH | Planica | 0 | 0
 @CC 10 | LH | Hinzenbach/Almaty | 0 | 0
 
-@HOSTS WCH | Predazzo | Planica | Oberstdorf | Lahti | Falun | Trondheim | Zakopane | Lillehammer
-@HOSTS SFWC | Bad Mitterndorf (Kulm) | Vikersund | Planica | Oberstdorf | Harrachov | Bad Mitterndorf (Kulm) | Vikersund | Planica
-@HOSTS OLY | Predazzo | Sapporo | Lake Placid | Trondheim
+# the real hosts 2001..2016 (career season 1 = 2000/01)
+@HOSTS WCH | Lahti | Predazzo | Oberstdorf | Sapporo | Liberec | Oslo Holmenkollen | Predazzo | Falun
+@HOSTS SFWC | Harrachov | Planica | Bad Mitterndorf (Kulm) | Oberstdorf | Planica | Vikersund | Harrachov | Bad Mitterndorf (Kulm)
+@HOSTS OLY | Park City | Pragelato | Whistler | Sochi

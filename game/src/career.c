@@ -222,10 +222,19 @@ void careerNew(
 		WORD wAge = CAREER_START_YEAR - (WORD)pE->uwBirth;
 		pR->ubAge = (UBYTE)(wAge < 16 ? 16 : wAge);
 		pR->ubSkill = careerClamp((WORD)pE->ubSkill + rngBetween(&pC->sRng, -2, 2), 1, 99);
-		pR->ubStatus = RIVAL_ACTIVE;
+		// later stars wait for their real debut season (activateDebutants)
+		pR->ubStatus = pE->uwDebut > CAREER_START_YEAR ? RIVAL_WAITING : RIVAL_ACTIVE;
 	}
-	while(uwSlot < CAREER_RIVAL_ACTIVE) {
-		spawnRookie(pC, &pC->pRival[uwSlot++]);
+	// generated jumpers fill the field up to CAREER_RIVAL_ACTIVE
+	{
+		UWORD uwActive = 0;
+		for(UWORD i = 0; i < uwSlot; ++i) {
+			uwActive += pC->pRival[i].ubStatus == RIVAL_ACTIVE;
+		}
+		while(uwActive < CAREER_RIVAL_ACTIVE && uwSlot < CAREER_RIVALS) {
+			spawnRookie(pC, &pC->pRival[uwSlot++]);
+			++uwActive;
+		}
 	}
 	// veterans that are past retirement age at the start of the career
 	for(UWORD i = 0; i < CAREER_RIVALS; ++i) {
@@ -234,7 +243,7 @@ void careerNew(
 		}
 	}
 	for(UWORD i = 0; i < uwSlot; ++i) {
-		if(pC->pRival[i].ubStatus != RIVAL_ACTIVE) {
+		if(pC->pRival[i].ubStatus == RIVAL_RETIRED) {
 			spawnRookie(pC, &pC->pRival[i]);
 		}
 	}
@@ -1149,7 +1158,15 @@ static void evolveRivals(tCareer *pC) {
 		}
 		++pR->ubAge;
 		WORD wD;
-		if(pR->ubAge <= 22) wD = rngBetween(&pC->sRng, 1, 5);
+		// real jumpers grow towards their peak (roster.txt), so the legends
+		// of the 2000s become what they were
+		UBYTE ubPeak = pR->uwFirst == NAME_ROSTER && pR->uwLast < g_uwRosterCount ?
+			g_pRoster[pR->uwLast].ubPeak : 0;
+		if(ubPeak > pR->ubSkill && pR->ubAge <= 28) {
+			wD = (ubPeak - pR->ubSkill + 3) / 4 + rngBetween(&pC->sRng, -1, 1);
+			if(wD < 1) wD = 1;
+		}
+		else if(pR->ubAge <= 22) wD = rngBetween(&pC->sRng, 1, 5);
 		else if(pR->ubAge <= 26) wD = rngBetween(&pC->sRng, -1, 3);
 		else if(pR->ubAge <= 29) wD = rngBetween(&pC->sRng, -2, 1);
 		else if(pR->ubAge <= 32) wD = rngBetween(&pC->sRng, -3, 0);
@@ -1193,13 +1210,28 @@ static void evolveRivals(tCareer *pC) {
 			}
 		}
 	}
-	// rookies replace the retired
+	// real jumpers whose debut season comes next join the field
+	UWORD uwYear = CAREER_START_YEAR + pC->ubSeason;   // the coming season
+	for(UWORD i = 0; i < CAREER_RIVALS; ++i) {
+		tRival *pR = &pC->pRival[i];
+		if(pR->ubStatus != RIVAL_WAITING || pR->uwLast >= g_uwRosterCount) {
+			continue;
+		}
+		const tRosterEntry *pE = &g_pRoster[pR->uwLast];
+		if(pE->uwDebut <= uwYear) {
+			WORD wAge = (WORD)uwYear - (WORD)pE->uwBirth;
+			pR->ubAge = (UBYTE)(wAge < 16 ? 16 : wAge);
+			pR->ubSkill = careerClamp((WORD)pE->ubSkill + rngBetween(&pC->sRng, -2, 2), 1, 99);
+			pR->ubStatus = RIVAL_ACTIVE;
+		}
+	}
+	// generated rookies replace the retired (never a waiting star's slot)
 	UWORD uwActive = 0;
 	for(UWORD i = 0; i < CAREER_RIVALS; ++i) {
 		uwActive += pC->pRival[i].ubStatus == RIVAL_ACTIVE;
 	}
 	for(UWORD i = 0; i < CAREER_RIVALS && uwActive < CAREER_RIVAL_ACTIVE; ++i) {
-		if(pC->pRival[i].ubStatus != RIVAL_ACTIVE) {
+		if(pC->pRival[i].ubStatus == RIVAL_FREE || pC->pRival[i].ubStatus == RIVAL_RETIRED) {
 			spawnRookie(pC, &pC->pRival[i]);
 			++uwActive;
 		}

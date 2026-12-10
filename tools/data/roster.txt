@@ -1,9 +1,14 @@
-# ASJ roster - fan project, real ski jumpers (draft from memory, season
-# ~2024/25; the user corrects this file, then run: python3 tools/make_data.py)
+# ASJ roster - fan project, real ski jumpers. The career starts in the
+# 2000/01 season (user 2026-12-10). Skills are from memory - correct them,
+# then run: python3 tools/make_data.py
 #
 # @NATION CODE | rookie weight (how many new jumpers this nation produces)
-# CODE | Full Name | birth year | skill 0-100 | tier WC / CC
-#   skill: 100 = the best in the world (the perfect bot at the default gate)
+# CODE | Full Name | birth year | skill 0-100 | tier WC / CC [| debut | peak]
+#   skill: in the 2000/01 season, or at the debut for later stars
+#          (100 = the best in the world, the perfect bot at the default gate)
+#   debut: first season (autumn year) the jumper appears in the career;
+#          empty / missing = already active in 2000/01
+#   peak:  skill the jumper grows towards in his best years (default = skill)
 # @FIRST CODE | comma separated first names   (generated rookies)
 # @LAST CODE  | comma separated last names
 # UTF-8 with diacritics; the game stores upper case ISO-8859-2.
@@ -31,150 +36,169 @@
 @NATION SVK | 1
 @NATION NED | 1
 @NATION TUR | 1
-@NATION CHN | 2
+@NATION CHN | 1
+@NATION RUS | 4
 
 # ---- Poland
-POL | Dawid Kubacki | 1990 | 89 | WC
-POL | Piotr Żyła | 1987 | 85 | WC
-POL | Kamil Stoch | 1987 | 83 | WC
-POL | Aleksander Zniszczoł | 1994 | 85 | WC
-POL | Paweł Wąsek | 1999 | 87 | WC
-POL | Jakub Wolny | 1995 | 78 | WC
-POL | Maciej Kot | 1991 | 79 | WC
-POL | Stefan Hula | 1986 | 70 | CC
-POL | Andrzej Stękała | 1995 | 74 | WC
-POL | Klemens Murańka | 1994 | 68 | CC
-POL | Kacper Juroszek | 2000 | 62 | CC
-POL | Tomasz Pilch | 2000 | 60 | CC
-POL | Jan Habdas | 2003 | 58 | CC
-POL | Szymon Jojko | 2005 | 52 | CC
+POL | Adam Małysz | 1977 | 96 | WC | | 99
+POL | Robert Mateja | 1974 | 74 | WC
+POL | Wojciech Skupień | 1976 | 66 | WC
+POL | Łukasz Kruczek | 1975 | 62 | CC
+POL | Tomasz Pochwała | 1983 | 60 | CC | | 72
+POL | Marcin Bachleda | 1982 | 62 | CC | | 72
+POL | Krystian Długopolski | 1980 | 58 | CC
+POL | Rafał Śliż | 1983 | 55 | CC | | 70
+POL | Kamil Stoch | 1987 | 62 | CC | 2004 | 99
+POL | Stefan Hula | 1986 | 58 | CC | 2004 | 82
+POL | Piotr Żyła | 1987 | 58 | CC | 2006 | 92
+POL | Dawid Kubacki | 1990 | 58 | CC | 2008 | 95
+POL | Maciej Kot | 1991 | 60 | CC | 2009 | 90
+POL | Klemens Murańka | 1994 | 62 | CC | 2010 | 80
+POL | Jan Ziobro | 1991 | 58 | CC | 2011 | 82
+POL | Krzysztof Biegun | 1994 | 58 | CC | 2013 | 82
 # ---- Germany
-GER | Andreas Wellinger | 1995 | 94 | WC
-GER | Karl Geiger | 1993 | 90 | WC
-GER | Pius Paschke | 1990 | 92 | WC
-GER | Philipp Raimund | 2000 | 91 | WC
-GER | Stephan Leyhe | 1992 | 84 | WC
-GER | Markus Eisenbichler | 1991 | 83 | WC
-GER | Felix Hoffmann | 1997 | 72 | WC
-GER | Constantin Schmid | 1999 | 74 | WC
-GER | Martin Hamann | 1997 | 72 | CC
-GER | Luca Roth | 2000 | 66 | CC
-GER | Justin Lisso | 2002 | 62 | CC
-GER | Adrian Sell | 2001 | 55 | CC
+GER | Martin Schmitt | 1978 | 95 | WC | | 96
+GER | Sven Hannawald | 1974 | 92 | WC | | 99
+GER | Michael Uhrmann | 1978 | 84 | WC | | 88
+GER | Alexander Herr | 1978 | 82 | WC
+GER | Christof Duffner | 1971 | 80 | WC
+GER | Hansjörg Jäkle | 1971 | 80 | WC
+GER | Georg Späth | 1981 | 74 | WC | | 86
+GER | Michael Neumayer | 1979 | 70 | CC | | 85
+GER | Stephan Hocke | 1983 | 62 | CC | | 84
+GER | Jörg Ritzerfeld | 1983 | 60 | CC | | 80
+GER | Severin Freund | 1988 | 62 | CC | 2007 | 98
+GER | Andreas Wank | 1988 | 62 | CC | 2008 | 84
+GER | Richard Freitag | 1991 | 62 | CC | 2009 | 95
+GER | Markus Eisenbichler | 1991 | 60 | CC | 2011 | 93
+GER | Andreas Wellinger | 1995 | 66 | CC | 2012 | 97
+GER | Karl Geiger | 1993 | 58 | CC | 2012 | 94
 # ---- Austria
-AUT | Stefan Kraft | 1993 | 96 | WC
-AUT | Jan Hörl | 1998 | 94 | WC
-AUT | Daniel Tschofenig | 2002 | 94 | WC
-AUT | Michael Hayböck | 1991 | 82 | WC
-AUT | Manuel Fettner | 1985 | 78 | WC
-AUT | Maximilian Ortner | 2002 | 77 | WC
-AUT | Clemens Aigner | 1993 | 75 | WC
-AUT | Jonas Schuster | 2002 | 70 | CC
-AUT | Stefan Rainer | 1999 | 66 | CC
-AUT | Niklas Bachlinger | 2002 | 64 | CC
-AUT | Ulrich Wohlgenannt | 1994 | 68 | CC
-AUT | Markus Müller | 2003 | 56 | CC
+AUT | Andreas Widhölzl | 1976 | 91 | WC | | 93
+AUT | Martin Höllwarth | 1974 | 89 | WC
+AUT | Andreas Goldberger | 1972 | 87 | WC
+AUT | Stefan Horngacher | 1969 | 86 | WC
+AUT | Wolfgang Loitzl | 1980 | 80 | WC | | 94
+AUT | Martin Koch | 1982 | 66 | CC | | 88
+AUT | Florian Liegl | 1983 | 62 | CC | | 82
+AUT | Christian Nagiller | 1984 | 60 | CC | | 80
+AUT | Manuel Fettner | 1985 | 62 | CC | 2001 | 84
+AUT | Andreas Kofler | 1984 | 62 | CC | 2002 | 95
+AUT | Thomas Morgenstern | 1986 | 66 | CC | 2002 | 99
+AUT | Gregor Schlierenzauer | 1990 | 74 | CC | 2006 | 100
+AUT | Michael Hayböck | 1991 | 62 | CC | 2010 | 90
+AUT | Stefan Kraft | 1993 | 64 | CC | 2011 | 98
 # ---- Norway
-NOR | Johann André Forfang | 1995 | 92 | WC
-NOR | Marius Lindvik | 1998 | 93 | WC
-NOR | Halvor Egner Granerud | 1996 | 93 | WC
-NOR | Robert Johansson | 1990 | 80 | WC
-NOR | Kristoffer Sundal | 1999 | 82 | WC
-NOR | Daniel-André Tande | 1993 | 80 | WC
-NOR | Robin Pedersen | 1996 | 76 | WC
-NOR | Sander Vossan Eriksen | 2000 | 70 | CC
-NOR | Benjamin Østvold | 2000 | 66 | CC
-NOR | Fredrik Villumstad | 1999 | 64 | CC
-NOR | Isak Andreas Langmo | 2003 | 62 | CC
-NOR | Andreas Granerud Buskum | 1996 | 68 | CC
-# ---- Slovenia
-SLO | Anže Lanišek | 1996 | 97 | WC
-SLO | Timi Zajc | 2000 | 90 | WC
-SLO | Domen Prevc | 1999 | 91 | WC
-SLO | Peter Prevc | 1992 | 78 | WC
-SLO | Lovro Kos | 1999 | 85 | WC
-SLO | Cene Prevc | 1996 | 82 | WC
-SLO | Žiga Jelar | 1997 | 76 | WC
-SLO | Anže Semenič | 1993 | 70 | CC
-SLO | Jan Bombek | 2001 | 58 | CC
-SLO | Maj Mihelič | 2003 | 54 | CC
-# ---- Japan
-JPN | Ryōyū Kobayashi | 1996 | 98 | WC
-JPN | Yukiya Satō | 1995 | 86 | WC
-JPN | Ren Nikaidō | 1997 | 78 | WC
-JPN | Naoki Nakamura | 1996 | 80 | WC
-JPN | Junshirō Kobayashi | 1991 | 76 | WC
-JPN | Daiki Itō | 1985 | 70 | CC
-JPN | Keiichi Satō | 1997 | 72 | CC
-JPN | Taku Takeuchi | 1987 | 62 | CC
-JPN | Yuken Iwasa | 2001 | 58 | CC
-# ---- Switzerland
-SUI | Gregor Deschwanden | 1991 | 80 | WC
-SUI | Killian Peier | 1995 | 82 | WC
-SUI | Simon Ammann | 1981 | 66 | CC
-SUI | Dominik Peter | 2001 | 70 | CC
-SUI | Felix Trunz | 2001 | 56 | CC
-SUI | Sandro Hauswirth | 2000 | 58 | CC
+NOR | Tommy Ingebrigtsen | 1977 | 84 | WC | | 89
+NOR | Roar Ljøkelsøy | 1976 | 82 | WC | | 92
+NOR | Bjørn Einar Romøren | 1981 | 76 | WC | | 90
+NOR | Sigurd Pettersen | 1980 | 74 | WC | | 91
+NOR | Kim-Roar Hansen | 1976 | 72 | CC
+NOR | Henning Stensrud | 1977 | 70 | CC | | 76
+NOR | Anders Bardal | 1982 | 64 | CC | 2001 | 93
+NOR | Anders Jacobsen | 1985 | 66 | CC | 2005 | 95
+NOR | Tom Hilde | 1987 | 62 | CC | 2005 | 88
+NOR | Johan Remen Evensen | 1985 | 62 | CC | 2007 | 88
+NOR | Anders Fannemel | 1991 | 60 | CC | 2010 | 88
+NOR | Kenneth Gangnes | 1989 | 60 | CC | 2011 | 88
+NOR | Daniel-André Tande | 1994 | 62 | CC | 2013 | 93
+NOR | Robert Johansson | 1990 | 58 | CC | 2013 | 86
+NOR | Johann André Forfang | 1995 | 62 | CC | 2014 | 93
 # ---- Finland
-FIN | Antti Aalto | 1995 | 78 | WC
-FIN | Niko Kytösaho | 1999 | 72 | CC
-FIN | Ville Larinto | 1990 | 68 | CC
-FIN | Eetu Nousiainen | 2001 | 66 | CC
-FIN | Vilho Palosaari | 2000 | 58 | CC
-FIN | Kasperi Valto | 2002 | 50 | CC
+FIN | Janne Ahonen | 1977 | 93 | WC | | 98
+FIN | Risto Jussilainen | 1975 | 88 | WC | | 89
+FIN | Matti Hautamäki | 1981 | 86 | WC | | 95
+FIN | Mika Laitinen | 1973 | 80 | WC
+FIN | Jussi Hautamäki | 1979 | 74 | WC
+FIN | Ville Kantee | 1978 | 72 | WC
+FIN | Veli-Matti Lindström | 1983 | 70 | CC | | 86
+FIN | Arttu Lappi | 1984 | 62 | CC | 2001 | 82
+FIN | Janne Happonen | 1984 | 64 | CC | 2002 | 87
+FIN | Kalle Keituri | 1984 | 60 | CC | 2003 | 80
+FIN | Harri Olli | 1985 | 62 | CC | 2004 | 87
+FIN | Anssi Koivuranta | 1988 | 64 | CC | 2006 | 88
+# ---- Slovenia
+SLO | Primož Peterka | 1979 | 86 | WC | | 90
+SLO | Peter Žonta | 1979 | 80 | WC | | 84
+SLO | Damjan Fras | 1973 | 80 | WC
+SLO | Robert Kranjec | 1981 | 72 | WC | | 93
+SLO | Igor Medved | 1981 | 66 | CC | | 80
+SLO | Jernej Damjan | 1983 | 62 | CC | 2002 | 88
+SLO | Rok Benkovič | 1986 | 64 | CC | 2004 | 88
+SLO | Jurij Tepeš | 1989 | 62 | CC | 2007 | 88
+SLO | Peter Prevc | 1992 | 66 | CC | 2009 | 100
+SLO | Jaka Hvala | 1993 | 62 | CC | 2011 | 84
+SLO | Anže Lanišek | 1996 | 62 | CC | 2014 | 92
+SLO | Domen Prevc | 1999 | 70 | CC | 2015 | 94
+# ---- Japan
+JPN | Kazuyoshi Funaki | 1975 | 88 | WC | | 90
+JPN | Noriaki Kasai | 1972 | 86 | WC | | 90
+JPN | Hideharu Miyahira | 1972 | 86 | WC
+JPN | Masahiko Harada | 1968 | 80 | WC
+JPN | Takanobu Okabe | 1970 | 80 | WC
+JPN | Daiki Ito | 1985 | 62 | CC | 2003 | 88
+JPN | Taku Takeuchi | 1987 | 60 | CC | 2006 | 84
+JPN | Shohei Tochimoto | 1989 | 60 | CC | 2006 | 82
+JPN | Junshiro Kobayashi | 1991 | 60 | CC | 2011 | 85
+JPN | Ryoyu Kobayashi | 1996 | 66 | CC | 2015 | 98
+# ---- Switzerland
+SUI | Simon Ammann | 1981 | 78 | WC | | 97
+SUI | Sylvain Freiholz | 1974 | 78 | WC
+SUI | Andreas Küttel | 1979 | 70 | WC | | 89
+SUI | Marco Steinauer | 1976 | 62 | CC
+SUI | Gregor Deschwanden | 1991 | 60 | CC | 2010 | 82
+SUI | Killian Peier | 1995 | 60 | CC | 2014 | 84
 # ---- Czech Republic
-CZE | Filip Sakala | 1996 | 76 | WC
-CZE | Viktor Polášek | 1997 | 70 | CC
-CZE | Roman Koudelka | 1989 | 68 | CC
-CZE | Vojtěch Štursa | 1995 | 66 | CC
-CZE | Čestmír Kožíšek | 1991 | 62 | CC
-CZE | Radek Rýdl | 1999 | 55 | CC
+CZE | Jakub Janda | 1978 | 74 | WC | | 92
+CZE | Michal Doležal | 1978 | 72 | WC | | 80
+CZE | František Jež | 1970 | 66 | CC
+CZE | Jan Matura | 1980 | 66 | CC | | 84
+CZE | Lukáš Hlava | 1984 | 60 | CC | 2002 | 80
+CZE | Roman Koudelka | 1989 | 62 | CC | 2006 | 92
+CZE | Antonín Hájek | 1987 | 60 | CC | 2006 | 82
 # ---- Italy
-ITA | Giovanni Bresadola | 2001 | 70 | CC
-ITA | Alex Insam | 1997 | 66 | CC
-ITA | Sebastian Colloredo | 1987 | 62 | CC
-ITA | Federico Cecon | 2001 | 54 | CC
-ITA | Daniele Varesco | 1995 | 52 | CC
-# ---- USA
-USA | Casey Larson | 1998 | 62 | CC
-USA | Decker Dean | 2000 | 62 | CC
-USA | Kevin Bickner | 1996 | 62 | CC
-USA | Patrick Gasienica | 1998 | 50 | CC
-USA | Tate Frantz | 2002 | 48 | CC
-# ---- Canada
-CAN | Mackenzie Boyd-Clowes | 1991 | 64 | CC
-CAN | Matthew Soukup | 1997 | 56 | CC
-# ---- Kazakhstan
-KAZ | Danil Vassilyev | 1999 | 58 | CC
-KAZ | Sergey Tkachenko | 1999 | 54 | CC
-KAZ | Danil Sadreev | 2000 | 52 | CC
-# ---- Bulgaria
-BUL | Vladimir Zografski | 1993 | 60 | CC
-# ---- Estonia
-EST | Artti Aigro | 1999 | 62 | CC
-EST | Kaarel Nurmsalu | 1991 | 56 | CC
-EST | Siim-Tanel Sammelselg | 1993 | 50 | CC
-# ---- Ukraine
-UKR | Yevhen Marusiak | 1998 | 50 | CC
-UKR | Vitaliy Kalinichenko | 1993 | 46 | CC
+ITA | Roberto Cecon | 1971 | 84 | WC
+ITA | Ivo Pertile | 1971 | 70 | WC
+ITA | Sebastian Colloredo | 1987 | 60 | CC | 2005 | 82
+ITA | Andrea Morassi | 1988 | 60 | CC | 2006 | 82
+ITA | Davide Bresadola | 1988 | 60 | CC | 2007 | 80
+# ---- Russia
+RUS | Dmitry Vassiliev | 1979 | 72 | WC | | 88
+RUS | Ildar Fatchullin | 1982 | 62 | CC | 2001 | 78
+RUS | Dimitry Ipatov | 1984 | 62 | CC | 2002 | 80
+RUS | Denis Kornilov | 1986 | 60 | CC | 2005 | 82
+RUS | Pavel Karelin | 1990 | 60 | CC | 2010 | 80
+RUS | Evgeniy Klimov | 1994 | 60 | CC | 2014 | 82
 # ---- France
-FRA | Valentin Foubert | 2002 | 56 | CC
-FRA | Paul Brasme | 1999 | 54 | CC
-FRA | Enzo Milesi | 2002 | 50 | CC
-# ---- Romania
-ROU | Daniel Andrei Cacina | 2001 | 52 | CC
-ROU | Mihnea Spulber | 2000 | 48 | CC
+FRA | Nicolas Dessum | 1977 | 70 | WC | | 80
+FRA | Emmanuel Chedal | 1983 | 60 | CC | 2002 | 80
+FRA | V. Descombes Sevoie | 1984 | 60 | CC | 2003 | 80
+# ---- USA
+USA | Alan Alborn | 1980 | 70 | WC | | 78
+USA | Clint Jones | 1984 | 58 | CC | 2001 | 74
+USA | Anders Johnson | 1989 | 58 | CC | 2008 | 72
+USA | Peter Frenette | 1992 | 58 | CC | 2010 | 72
+# ---- Canada
+CAN | Stefan Read | 1987 | 58 | CC | 2005 | 72
+CAN | Mackenzie Boyd-Clowes | 1991 | 58 | CC | 2010 | 74
+# ---- Kazakhstan
+KAZ | Nikolay Karpenko | 1981 | 62 | CC | | 78
+KAZ | Radik Zhaparov | 1984 | 60 | CC | 2003 | 78
 # ---- South Korea
-KOR | Choi Seou | 1982 | 44 | CC
-KOR | Kim Hyun-ki | 1983 | 40 | CC
-# ---- China
-CHN | Song Qiwu | 1995 | 44 | CC
-CHN | Zhang Xin | 2000 | 40 | CC
-# ---- Turkey
-TUR | Fatih Arda Ipcioglu | 1997 | 46 | CC
-TUR | Muhammed Ali Bedir | 1998 | 44 | CC
+KOR | Choi Heung-chul | 1981 | 60 | CC | | 74
+KOR | Kim Hyun-ki | 1983 | 58 | CC | | 72
+KOR | Choi Yong-jik | 1982 | 58 | CC
+KOR | Kang Chil-ku | 1984 | 58 | CC | 2001 | 74
+# ---- Estonia
+EST | Jens Salumäe | 1981 | 58 | CC | | 72
+EST | Kaarel Nurmsalu | 1991 | 58 | CC | 2010 | 76
+EST | Martti Nõmme | 1993 | 58 | CC | 2012 | 74
+# ---- Others
+SVK | Martin Mesík | 1979 | 62 | CC
+UKR | Volodymyr Boshchuk | 1982 | 58 | CC | 2001 | 72
+BUL | Vladimir Zografski | 1993 | 60 | CC | 2011 | 80
+TUR | Fatih Arda İpcioğlu | 1997 | 58 | CC | 2015 | 74
 
-# ---- name pools for generated rookies
 @FIRST POL | Adam, Piotr, Marek, Tomasz, Michał, Łukasz, Krzysztof, Jakub, Bartosz, Dominik, Mateusz, Kacper
 @LAST  POL | Nowak, Kowalczyk, Wiśniewski, Mazur, Krawczyk, Zając, Pawlak, Michalski, Sikora, Baran, Rutkowski, Wrona
 @FIRST GER | Lukas, Jonas, Felix, Maximilian, Tobias, Moritz, Florian, Niklas, Fabian, Leon, Paul, Tim
@@ -223,3 +247,5 @@ TUR | Muhammed Ali Bedir | 1998 | 44 | CC
 @LAST  TUR | Yilmaz, Kaya, Demir, Sahin, Celik, Yildiz, Aydin, Ozturk
 @FIRST CHN | Wei, Jun, Hao, Lei, Yang, Chen, Bo, Tao
 @LAST  CHN | Wang, Li, Zhang, Liu, Chen, Yang, Zhao, Huang
+@FIRST RUS | Dmitry, Alexei, Sergei, Ivan, Mikhail, Pavel, Denis, Roman
+@LAST  RUS | Ivanov, Smirnov, Kuznetsov, Popov, Sokolov, Lebedev, Morozov, Volkov

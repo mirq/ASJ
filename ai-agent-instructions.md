@@ -471,6 +471,18 @@ screen-grab it; use the Xephyr test instance.
   memory (2024/25 field, the user corrects it).
 
 
+## 0g2. Historical roster (2026-12-10)
+
+- Career season 1 = 2000/01 (`CAREER_START_YEAR` 2000, `START_YEAR` in
+  tools/make_data.py). roster.txt lines have optional `| debut | peak`:
+  debutants start as `RIVAL_WAITING` and become active in evolveRivals
+  for the coming season; real jumpers grow towards `ubPeak` until 28.
+  Generated rookies only take FREE / RETIRED slots (never a waiting star).
+  CAREER_RIVALS 224 (UBYTE indices in assignTiers: keep <= 255).
+- Weak profile in host_career is rarely called up now (the CC field is
+  real juniors + rookies); average / strong as before. Re-check after any
+  roster skill change.
+
 ## 0h. Menus, languages, sound, replays (2026-12-10)
 
 - **States**: STATE_MENU is the base state (ui.c view, screen stack in

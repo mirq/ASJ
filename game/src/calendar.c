@@ -3,7 +3,8 @@
 
 UBYTE calSeasonHasWch(UBYTE ubSeason) { return (ubSeason & 1) != 0; }
 UBYTE calSeasonHasSfwc(UBYTE ubSeason) { return (ubSeason & 1) == 0; }
-UBYTE calSeasonHasOly(UBYTE ubSeason) { return ubSeason && (ubSeason & 3) == 0; }
+// season 1 = 2000/01: the Olympics in 2002, 2006, 2010, 2014 = seasons 2, 6, 10, 14
+UBYTE calSeasonHasOly(UBYTE ubSeason) { return (ubSeason & 3) == 2; }
 
 UBYTE calVenueHill(UBYTE ubVenue, UBYTE ubKind) {
 	const tVenue *pV = &g_pVenues[ubVenue];
@@ -64,7 +65,7 @@ UBYTE calBuildSeason(tCalEvent *pOut, UBYTE ubSeason, UBYTE isShort) {
 		++ubCcNo;
 	}
 	if(calSeasonHasOly(ubSeason)) {
-		UBYTE ubVenue = g_pHostOly[(ubSeason / 4 - 1) & 3];
+		UBYTE ubVenue = g_pHostOly[((ubSeason - 2) / 4) & 3];
 		addEvent(pOut, &ubCount, 11, ubVenue, CAL_KIND_NH, TIER_WC, CHAMP_OLY_NH, 0, 2, 1);
 		addEvent(pOut, &ubCount, 12, ubVenue, CAL_KIND_LH, TIER_WC, CHAMP_OLY_LH, 0, 2, 1);
 		addEvent(pOut, &ubCount, 13, ubVenue, CAL_KIND_TLH, TIER_WC, CHAMP_OLY_TEAM, 0, 2, 0);

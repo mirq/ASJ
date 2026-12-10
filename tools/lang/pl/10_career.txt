@@ -103,4 +103,4 @@ CAR_KIT = Kolory stroju
 CAR_LENGTH = Długość sezonu
 CAR_SHORT = Krótki
 CAR_FULL = Pełny
-CAR_INTRO = 16 sezonów. Zaczynasz jako 17-latek w Pucharze Kontynentalnym. Skacz dobrze, a trener kadry zadzwoni. Czekają mistrzostwa świata, loty i igrzyska.
+CAR_INTRO = Zima 2000/01: na skoczniach rządzą Małysz, Schmitt, Hannawald i Ahonen. Zaczynasz jako 17-latek w Pucharze Kontynentalnym. Skacz dobrze, a trener kadry zadzwoni. 16 sezonów, czekają igrzyska.

@@ -108,7 +108,7 @@ static int runCareer(ULONG ulSeed, const tProfile *pProf, tStats *pS, int isVerb
 		}
 		check(ubWch == ((s & 1) ? 3 : 0), "WCH in odd seasons only");
 		check(ubSfwc == ((s & 1) ? 0 : 2), "SFWC in even seasons only");
-		check(ubOly == ((s % 4 == 0) ? 3 : 0), "Olympics every 4th season");
+		check(ubOly == ((s % 4 == 2) ? 3 : 0), "Olympics in 2002, 2006, 2010, 2014");
 		for(UBYTE i = 1; i < n; ++i) check(pCal[i - 1].ubWeek <= pCal[i].ubWeek, "calendar sorted");
 		for(UBYTE i = 0; i < n; ++i) check(pCal[i].ubHill < g_ubHillCount, "calendar hill");
 	}
@@ -119,7 +119,7 @@ static int runCareer(ULONG ulSeed, const tProfile *pProf, tStats *pS, int isVerb
 		check(s_sC.ubSeason == ubSeason, "season counter");
 		UBYTE ubTierChanges = 0;
 		UWORD uwIndividualDone = 0;
-		UBYTE ubChampsSeen = 0, ubChampsExpected = (ubSeason & 1 ? 3 : 2) + (ubSeason % 4 == 0 ? 3 : 0);
+		UBYTE ubChampsSeen = 0, ubChampsExpected = (ubSeason & 1 ? 3 : 2) + (ubSeason % 4 == 2 ? 3 : 0);
 		UBYTE ubTier0 = s_sC.sP.ubTier;
 		// off-season training
 		for(;;) {

@@ -148,3 +148,6 @@ SC_TEAMS = Teams
 SC_STAGE [big,w=300] = Tour {0}/{1}
 SC_TOUR_RESULTS [big,w=300] = Tour results
 EDIT_FOOT = Type your name   Return OK   Backspace delete
+SC_ERA = Field
+SC_ERA_2000 [w=150] = Season 2000/01
+SC_ERA_LEGENDS [w=150] = All-time legends

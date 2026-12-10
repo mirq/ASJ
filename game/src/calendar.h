@@ -76,7 +76,7 @@ UBYTE calBuildSeason(tCalEvent *pOut, UBYTE ubSeason, UBYTE isShort);
 
 // Championship cycle (user decision 2026-12-10): odd seasons World
 // Championships, even seasons Ski Flying World Championships, every 4th
-// season the Olympics in addition.
+// season the Olympics in addition (seasons 2, 6, 10, 14 = 2002 .. 2014).
 UBYTE calSeasonHasWch(UBYTE ubSeason);
 UBYTE calSeasonHasSfwc(UBYTE ubSeason);
 UBYTE calSeasonHasOly(UBYTE ubSeason);

@@ -21,6 +21,8 @@ typedef struct tRosterEntry {
 	UBYTE ubSkill;            // 0..100
 	UBYTE isWc;               // 1 = World Cup, 0 = Continental Cup
 	UWORD uwBirth;            // birth year
+	UWORD uwDebut;            // first career season (autumn year); 2000 = active from the start
+	UBYTE ubPeak;             // skill reached in the best years (>= ubSkill)
 } tRosterEntry;
 
 extern const UBYTE g_ubNationCount;

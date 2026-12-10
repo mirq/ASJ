@@ -12,11 +12,11 @@
 #include "interview.h"
 
 #define CAREER_NAME_LEN 20
-#define CAREER_RIVALS 160           // pool slots (roster + generated rookies)
+#define CAREER_RIVALS 224           // pool slots (roster incl. later debutants + generated rookies)
 #define CAREER_RIVAL_ACTIVE 124     // active jumpers kept in the pool
 #define CAREER_WC_FIELD 48          // rivals in the World Cup tier
 #define CAREER_VENUES 40            // >= g_ubVenueCount
-#define CAREER_START_YEAR 2026      // season 1 = winter 2026 / 27
+#define CAREER_START_YEAR 2000      // season 1 = winter 2000 / 01 (user 2026-12-10)
 #define CAREER_START_AGE 17
 #define CAREER_TRAIN_MAX 12
 #define CAREER_NOPTS_LIMIT 6        // WC events without points -> back to the CC
@@ -58,7 +58,9 @@ typedef enum tCareerState {
 	CST_RETIRED,       // after season 16
 } tCareerState;
 
-enum { RIVAL_FREE = 0, RIVAL_ACTIVE = 1, RIVAL_RETIRED = 2 };
+// RIVAL_WAITING: a real jumper whose debut season (roster.txt) is still
+// to come - he joins the field in that season
+enum { RIVAL_FREE = 0, RIVAL_ACTIVE = 1, RIVAL_RETIRED = 2, RIVAL_WAITING = 3 };
 
 typedef struct tRival {
 	UWORD uwFirst, uwLast;      // name reference (rosterNameFormat)

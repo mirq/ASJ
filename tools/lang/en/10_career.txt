@@ -86,7 +86,7 @@ CAR_EFF_MORALE [w=60] = Morale
 CAR_EFF_FANS [w=60] = Fans
 CAR_EFF_SPONSOR [w=60] = Sponsor
 CAR_EFF_COACH [w=60] = Coach
-CAR_HUB_SEASON [w=170] = Season {0}/16  {1}
+CAR_HUB_SEASON [w=190] = Season {0}/16  {1}
 CAR_HUB_EVENT_N [w=110] = {0}/{1}
 CAR_NOT_SELECTED [w=150] = Not selected
 CAR_HOME [w=150] = Home event!
@@ -104,4 +104,4 @@ CAR_KIT = Kit colours
 CAR_LENGTH = Season length
 CAR_SHORT [w=100] = Short
 CAR_FULL [w=100] = Full
-CAR_INTRO [wrap,max=200] = 16 seasons. You start at 17 in the Continental Cup. Jump well and the national coach will call. World Championships, ski flying and the Olympics wait.
+CAR_INTRO [wrap,max=230] = Winter 2000/01: Małysz, Schmitt, Hannawald and Ahonen rule the hills. You start at 17 in the Continental Cup. Jump well and the national coach will call. 16 seasons, the Olympics wait.

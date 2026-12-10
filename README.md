@@ -11,7 +11,8 @@ Target: Amiga 500, 68000 7 MHz, Kickstart 1.3, 1 MB chip RAM (ECS Agnus).
 
 ## Game modes
 
-- **Career** - 16 seasons from the Continental Cup at 17 to the World
+- **Career** - 16 seasons from winter 2000/01 (Małysz, Schmitt, Hannawald,
+  Ahonen...; later stars debut in their real seasons), from the Continental Cup at 17 to the World
   Cup, Four Hills Tour, World Championships (odd seasons), Ski Flying
   World Championships (even seasons), Olympics (every 4th season), team
   events, training, equipment, wax, money, sponsors, random events and

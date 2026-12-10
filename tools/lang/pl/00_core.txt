@@ -144,3 +144,6 @@ SC_TEAMS = Drużyny
 SC_STAGE = Turniej {0}/{1}
 SC_TOUR_RESULTS = Wyniki turnieju
 EDIT_FOOT = Wpisz nazwisko   Return OK   Backspace kasuj
+SC_ERA = Stawka
+SC_ERA_2000 = Sezon 2000/01
+SC_ERA_LEGENDS = Legendy wszech czasów

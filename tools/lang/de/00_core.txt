@@ -144,3 +144,6 @@ SC_TEAMS = Teams
 SC_STAGE = Tournee {0}/{1}
 SC_TOUR_RESULTS = Tourneewertung
 EDIT_FOOT = Name eingeben   Return OK   Backspace löschen
+SC_ERA = Teilnehmer
+SC_ERA_2000 = Saison 2000/01
+SC_ERA_LEGENDS = Legenden aller Zeiten

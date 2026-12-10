@@ -102,6 +102,17 @@ static UBYTE s_ubWatch = 2;         // 0 off, 1 = 3, 2 = 5, 3 = 10
 static UBYTE s_ubWindDir = 2, s_ubWindStrength = 2, s_ubWindGusts = 1;
 static const UBYTE s_pWatchN[4] = {0, 3, 5, 10};
 static UBYTE s_ubStage;             // tour stage being run, 0xFF = idle
+static UBYTE s_ubEra;               // 0 = the 2000/01 field, 1 = all-time legends at their peak
+
+// Who takes part and how strong (roster.txt: skill in 2000/01 or at the
+// debut, peak = the best years)
+static UBYTE rosterIn(UWORD i) {
+	return s_ubEra || g_pRoster[i].uwDebut <= 2000;
+}
+
+static UBYTE rosterSkill(UWORD i) {
+	return s_ubEra ? g_pRoster[i].ubPeak : g_pRoster[i].ubSkill;
+}
 static UBYTE s_isTeam;
 static UBYTE s_ubTeamGroup = 3;     // team: which group the player jumps in (0..3)
 static UBYTE s_ubTeams = 1;         // 0 = 8 nations, 1 = 10, 2 = 12
@@ -128,14 +139,16 @@ static void copyName(char *pDst, const char *pSrc, UBYTE ubMax) {
 // an assumed skill of 75 (about 25th of 50)
 static UBYTE buildIndividual(UBYTE ubField) {
 	static UWORD pIdx[256];
-	UWORD uwN = g_uwRosterCount < 256 ? g_uwRosterCount : 256;
-	for(UWORD i = 0; i < uwN; ++i) {
-		pIdx[i] = i;
+	UWORD uwN = 0;
+	for(UWORD i = 0; i < g_uwRosterCount && uwN < 256; ++i) {
+		if(rosterIn(i)) {
+			pIdx[uwN++] = i;
+		}
 	}
 	for(UWORD i = 1; i < uwN; ++i) {
 		UWORD v = pIdx[i];
 		UWORD j = i;
-		while(j && g_pRoster[pIdx[j - 1]].ubSkill < g_pRoster[v].ubSkill) {
+		while(j && rosterSkill(pIdx[j - 1]) < rosterSkill(v)) {
 			pIdx[j] = pIdx[j - 1];
 			--j;
 		}
@@ -145,7 +158,7 @@ static UBYTE buildIndividual(UBYTE ubField) {
 	UBYTE isPlaced = 0;
 	for(UWORD i = 0; i < uwN && ubCount < ubField; ++i) {
 		const tRosterEntry *pR = &g_pRoster[pIdx[i]];
-		if(!isPlaced && (pR->ubSkill < 75 || ubCount + 1 == ubField)) {
+		if(!isPlaced && (rosterSkill(pIdx[i]) < 75 || ubCount + 1 == ubField)) {
 			tCompEntrant *pE = &s_pEntrants[ubCount++];
 			pE->uwId = COMP_ID_PLAYER;
 			pE->ubNation = g_sConfig.ubNation;
@@ -162,7 +175,7 @@ static UBYTE buildIndividual(UBYTE ubField) {
 		tCompEntrant *pE = &s_pEntrants[ubCount++];
 		pE->uwId = pIdx[i];
 		pE->ubNation = pR->ubNation;
-		pE->ubSkill = pR->ubSkill;
+		pE->ubSkill = rosterSkill(pIdx[i]);
 		pE->bForm = 0;
 		pE->isPlayer = 0;
 		pE->ubTeam = 0;
@@ -182,11 +195,11 @@ static UBYTE buildTeams(UBYTE ubTeams) {
 		UBYTE pBest[4] = {0, 0, 0, 0};
 		UBYTE ubMembers = 0;
 		for(UWORD i = 0; i < g_uwRosterCount; ++i) {
-			if(g_pRoster[i].ubNation != n) {
+			if(g_pRoster[i].ubNation != n || !rosterIn(i)) {
 				continue;
 			}
 			++ubMembers;
-			UBYTE ubS = g_pRoster[i].ubSkill;
+			UBYTE ubS = rosterSkill(i);
 			for(UBYTE b = 0; b < 4; ++b) {
 				if(ubS > pBest[b]) {
 					UBYTE t = pBest[b];
@@ -248,14 +261,14 @@ static UBYTE buildTeams(UBYTE ubTeams) {
 		for(UBYTE k = 0; k < ubWant; ++k) {
 			WORD wBest = -1;
 			for(UWORD i = 0; i < g_uwRosterCount; ++i) {
-				if(g_pRoster[i].ubNation != n) {
+				if(g_pRoster[i].ubNation != n || !rosterIn(i)) {
 					continue;
 				}
 				UBYTE isTaken = 0;
 				for(UBYTE q = 0; q < ubPick; ++q) {
 					if(pPick[q] == i) isTaken = 1;
 				}
-				if(!isTaken && (wBest < 0 || g_pRoster[i].ubSkill > g_pRoster[wBest].ubSkill)) {
+				if(!isTaken && (wBest < 0 || rosterSkill(i) > rosterSkill(wBest))) {
 					wBest = i;
 				}
 			}
@@ -281,7 +294,7 @@ static UBYTE buildTeams(UBYTE ubTeams) {
 			else {
 				UWORD i = pPick[--ubNext];
 				pE->uwId = i;
-				pE->ubSkill = g_pRoster[i].ubSkill;
+				pE->ubSkill = rosterSkill(i);
 				pE->isPlayer = 0;
 				copyName(pE->szName, g_pRoster[i].szName, COMP_NAME_LEN);
 			}
@@ -464,7 +477,7 @@ static const tScreen s_sScreenTour = {.cbEnter = tourEnter, .cbLoop = tourLoop};
 enum {
 	SC_START, SC_NAME, SC_NATION, SC_HILL1, SC_HILL2, SC_HILL3, SC_HILL4,
 	SC_FORMAT, SC_FIELD, SC_WIND, SC_STRENGTH, SC_GUSTS, SC_WATCH,
-	SC_GROUP, SC_TEAMS,
+	SC_GROUP, SC_TEAMS, SC_ERA,
 };
 
 static tUiList s_sList;
@@ -498,6 +511,7 @@ static void setupBuild(void) {
 	uiListAdd(&s_sList, S(STR_SC_NAME), playerName(), 0, SC_NAME);
 	uiListAdd(&s_sList, S(STR_SC_NATION),
 		g_sConfig.ubNation < g_ubNationCount ? g_pNations[g_sConfig.ubNation].szCode : "?", 0, SC_NATION);
+	uiListAdd(&s_sList, S(STR_SC_ERA), S(s_ubEra ? STR_SC_ERA_LEGENDS : STR_SC_ERA_2000), 0, SC_ERA);
 	uiListAdd(&s_sList, S(STR_SC_HILL1), hillText(0), 0, SC_HILL1);
 	if(!s_isTeam) {
 		uiListAdd(&s_sList, S(STR_SC_HILL2), hillText(1), 0, SC_HILL2);
@@ -546,6 +560,7 @@ static void setupChange(BYTE d) {
 		case SC_WATCH: s_ubWatch = cycle(s_ubWatch, 4, d); break;
 		case SC_GROUP: s_ubTeamGroup = cycle(s_ubTeamGroup, 4, d); break;
 		case SC_TEAMS: s_ubTeams = cycle(s_ubTeams, 3, d); break;
+		case SC_ERA: s_ubEra ^= 1; break;
 		default: return;
 	}
 	setupBuild();

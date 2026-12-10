@@ -850,7 +850,16 @@ static void hubEnter(void) {
 	uiFlag(10, 6, nationCode(pP->ubNation));
 	uiText(26, 4, pP->szName, UIC_WHITE);
 	textAppendUInt(szA, pC->ubSeason);
-	textAppendUInt(szB, CAREER_START_YEAR + pC->ubSeason - 1);
+	{
+		// "2000/01"
+		UWORD uwY = CAREER_START_YEAR + pC->ubSeason - 1;
+		char *q = textAppendUInt(szB, uwY);
+		*q++ = '/';
+		UWORD uwN = (uwY + 1) % 100;
+		*q++ = '0' + uwN / 10;
+		*q++ = '0' + uwN % 10;
+		*q = '\0';
+	}
 	langFormat(sz, sizeof(sz), STR_CAR_HUB_SEASON, szA, szB, 0, 0);
 	uiTextR(UI_W - 8, 4, sz, UIC_TEXT);
 	textAppendUInt(szA, pP->ubAge);

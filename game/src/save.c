@@ -199,7 +199,7 @@ UBYTE careerLoad(tCareer *pC, const UBYTE *pBuf, ULONG ulLen) {
 		pR->ubWins = binGetU8(&p);
 		pR->ubPodiums = binGetU8(&p);
 		// names must refer to real tables
-		if(pR->ubStatus == RIVAL_ACTIVE || pR->ubStatus == RIVAL_RETIRED) {
+		if(pR->ubStatus == RIVAL_ACTIVE || pR->ubStatus == RIVAL_RETIRED || pR->ubStatus == RIVAL_WAITING) {
 			UBYTE isOk = pR->ubNation < g_ubNationCount && pR->ubSkill <= 100;
 			if(pR->uwFirst == NAME_ROSTER) {
 				isOk = isOk && pR->uwLast < g_uwRosterCount;

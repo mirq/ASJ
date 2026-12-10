@@ -144,8 +144,8 @@ taken during the session. Open follow-ups are listed at the end.
       ADF boot tested in FS-UAE (`tools/a500-adf.fs-uae`)
 
 ### Follow-ups (not blocking)
-- [ ] user: correct the roster (names, skills, birth years) and Polish
-      text where it sounds off
+- [x] roster moved to the 2000/01 season with the legends (user request)
+- [ ] user: check roster skills / debut years / peaks and the Polish text
 - [ ] menu .mod (user supplies it): ptplayer music + loops share channels
 - [ ] balance pass from real play (host_career numbers in 0g)
 - [ ] stock 68000 / 1 MB: runs (low-memory mode: smaller jumper cache,
@@ -200,3 +200,16 @@ taken during the session. Open follow-ups are listed at the end.
   career is shown, zero-step replays rejected, remaining table-string
   copies bounded. Open: slow (trapdoor) RAM counts as fast for the
   low-memory test; every save reads the file back (double floppy I/O).
+- 2026-12-10: career starts in the 2000/01 season (user). Roster rewritten:
+  141 real jumpers - the 2000/01 field (Małysz, Schmitt, Hannawald,
+  Ahonen, Widhölzl, Goldberger, Cecon, Funaki, Kasai...) plus later stars
+  who debut in their real season and grow towards their peak (Morgenstern
+  2002, Stoch 2004, Schlierenzauer 2006, Freund, Prevc, Kraft, Kobayashi
+  ...). Championship hosts 2001-2016 as in reality, Olympics in seasons
+  2/6/10/14 (2002 Park City, 2006 Pragelato, 2010 Whistler, 2014 Sochi).
+  Rival pool 224, save format 2 (4730 bytes; old career saves are not
+  loaded). Single / team competitions: field = season 2000/01 or all-time
+  legends at their peak. host_* ALL OK; a simulated career keeps the
+  history believable (Małysz/Ahonen -> Hautamäki/Ammann -> Morgenstern,
+  Stoch, Schlierenzauer, Freund, Prevc).
+

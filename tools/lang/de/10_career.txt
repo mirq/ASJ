@@ -103,4 +103,4 @@ CAR_KIT = Anzugfarben
 CAR_LENGTH = Saisonlänge
 CAR_SHORT = Kurz
 CAR_FULL = Voll
-CAR_INTRO = 16 Saisons. Du beginnst mit 17 im Continentalcup. Spring gut, dann ruft der Bundestrainer an. Weltmeisterschaften, Skifliegen und Olympia warten.
+CAR_INTRO = Winter 2000/01: Małysz, Schmitt, Hannawald und Ahonen beherrschen die Schanzen. Du beginnst mit 17 im Continentalcup. Spring gut, dann ruft der Bundestrainer an. 16 Saisons, Olympia wartet.

@@ -48,6 +48,8 @@ def read(name):
 				rows.append((n, line))
 	return rows
 
+START_YEAR = 2000   # career.h CAREER_START_YEAR (season 1 = 2000/01)
+
 def main():
 	err = 0
 	nations, weights, firsts, lasts, roster = [], {}, {}, {}, []
@@ -62,12 +64,16 @@ def main():
 			(firsts if kind == '@FIRST' else lasts)[code] = lst
 		else:
 			p = [x.strip() for x in line.split('|')]
-			if len(p) != 5 or p[4] not in ('WC', 'CC') or p[0] not in nations:
+			if len(p) not in (5, 6, 7) or p[4] not in ('WC', 'CC') or p[0] not in nations:
 				print(f'roster.txt:{n}: bad line: {line}'); err += 1; continue
 			sk = int(p[3])
-			if not 0 <= sk <= 100:
-				print(f'roster.txt:{n}: skill out of range'); err += 1
-			roster.append((nations.index(p[0]), p[1], int(p[2]), sk, 1 if p[4] == 'WC' else 0))
+			debut = int(p[5]) if len(p) > 5 and p[5] else START_YEAR
+			peak = int(p[6]) if len(p) > 6 and p[6] else sk
+			if not 0 <= sk <= 100 or not sk <= peak <= 100:
+				print(f'roster.txt:{n}: skill / peak out of range'); err += 1
+			if not START_YEAR <= debut <= START_YEAR + 15:
+				print(f'roster.txt:{n}: debut outside the 16 seasons'); err += 1
+			roster.append((nations.index(p[0]), p[1], int(p[2]), sk, 1 if p[4] == 'WC' else 0, debut, peak))
 	for c in nations:
 		if len(firsts.get(c, [])) < 4 or len(lasts.get(c, [])) < 4:
 			print(f'roster.txt: nation {c} needs >= 4 first and last names'); err += 1
@@ -96,8 +102,8 @@ def main():
 	L.append('};'); L.append('')
 	L.append(f'const UWORD g_uwRosterCount = {len(roster)};')
 	L.append('const tRosterEntry g_pRoster[] = {')
-	for (ni, name, by, sk, wc) in roster:
-		L.append(f'\t{{{cstr(name)}, {ni}, {sk}, {wc}, {by}}},')
+	for (ni, name, by, sk, wc, debut, peak) in roster:
+		L.append(f'\t{{{cstr(name)}, {ni}, {sk}, {wc}, {by}, {debut}, {peak}}},')
 	L.append('};')
 	open(os.path.join(SRC, 'roster_data.c'), 'w').write('\n'.join(L) + '\n')
 	# ---- calendar_data.c
