@@ -15,6 +15,6 @@ void resultsCreate(void);
 void resultsDestroy(void);
 
 // Draws the panel on BOTH pages of the game buffer (call in vertical blank)
-void resultsDraw(const tJumper *pJ, const tJumpScore *pScore);
+void resultsDraw(const tJumper *pJ, const tJumpScore *pScore, UBYTE isFreePlay);
 
 #endif // _ASJ_RESULTS_H_

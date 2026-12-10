@@ -25,19 +25,26 @@ typedef enum tJumpControl {
 typedef struct tJumpSetup {
 	UBYTE ubHill;           // index into g_pHills
 	fix16_t fGateS;         // start distance from the inrun top; 0 = hill default
-	fix16_t fWind;          // m/s (+ headwind); used unless isRandomWind
-	UBYTE isRandomWind;     // pick -2..+2 m/s per jump (free play)
+	tWindParams sWind;      // dynamic wind (seed re-rolled per jump if isRandomWind)
+	UBYTE isRandomWind;     // new mean +-fRandomWindMax and seed per jump
+	fix16_t fRandomWindMax; // m/s
 	UBYTE isFreePlay;       // right button at the gate = next hill, click = next jump
+	UBYTE isTraining;       // no start light, no time limit
+	UBYTE isWindComp;       // wind compensation points
+	fix16_t fGateLowered;   // metres below the round's base gate (gate points)
 	UBYTE ubAssists;        // ASSIST_* bits
 	tJumpControl eControl;
 	UBYTE ubBotSkill;       // jumperBotInit skill for JUMP_CONTROL_BOT
 	tJumperMods sMods;      // stats + equipment
 	UWORD pKit[3];          // sprite colours: gear (skis, arms), torso, legs + head
 	char szName[JUMP_NAME_LEN]; // shown on the HUD (empty = hill name)
+	char szInfo[JUMP_NAME_LEN]; // HUD line 2 at the gate (e.g. "TO BEAT 245.3")
 } tJumpSetup;
 
 typedef struct tJumpOutcome {
 	UBYTE isDone;           // set once the results panel is up
+	UBYTE isAborted;        // left with ESC before the end
+	UBYTE isDsq;            // did not start within the time (start light)
 	fix16_t fDistance;
 	tLandType eLand;
 	fix16_t fWind;

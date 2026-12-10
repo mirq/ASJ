@@ -13,6 +13,11 @@ extern tJumpOutcome g_sJumpOutcome;
 // Starts a new jump from g_sJumpSetup (state must be running)
 void jumpRestart(void);
 
+// The state is pushed over the menu and popped back (ESC, or a click on
+// the results outside free play). Its view, jumper cache (prewarm ~1.5 s)
+// etc. are created on the first push and kept; freed here at exit.
+void jumpShutdown(void);
+
 void gsJumpCreate(void);
 void gsJumpLoop(void);
 void gsJumpDestroy(void);

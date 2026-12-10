@@ -175,7 +175,17 @@ void jumperInitAtGate(tJumper *pJ, fix16_t fWind, fix16_t fGateS) {
 	pJ->ubPosePrev = POSE_SIT;
 	pJ->ubPoseBlend = 16;
 	pJ->uwRand = 1 + (UWORD)(fWind & 0xFFFF);
+	pJ->sWindP.fMean = fWind;
+	pJ->sWindP.fVar = 0;
+	pJ->sWindP.fCross = 0;
+	pJ->sWindP.uwSeed = 1;
 	jumperModsNeutral(&pJ->sMods);
+}
+
+void jumperSetWind(tJumper *pJ, const tWindParams *pWind) {
+	pJ->sWindP = *pWind;
+	pJ->fWind = windAt(&pJ->sWindP, 0, pJ->fX);
+	pJ->uwRand = 1 + (UWORD)((pWind->fMean ^ pWind->uwSeed) & 0xFFFF);
 }
 
 WORD jumperFlightAlpha(const tJumper *pJ) {
@@ -326,6 +336,7 @@ static void touchdown(tJumper *pJ) {
 	WORD wNormal = wSlope + ANGLE_QUARTER;
 	fix16_t fVn = -(fix16_mul(pJ->fVx, trigCos(wNormal)) + fix16_mul(pJ->fVy, trigSin(wNormal)));
 	pJ->fImpact = fVn;
+	pJ->fWindAvg = pJ->uwFlightTicks ? pJ->fWindSum / pJ->uwFlightTicks : pJ->fWind;
 	fix16_t fDist = hillDistAt(pJ->fX);
 	pJ->fDistance = (fDist >> 15) << 15; // floor to 0.5 m
 
@@ -450,6 +461,10 @@ static void stepFlight(tJumper *pJ, const tJumpInput *pIn) {
 		}
 		else {
 			LONG lDrift16 = ((LONG)(wAlpha - ALPHA_EQ) * 16) / INST_DIV + randJitter(pJ) * GUST_16;
+			if(pJ->sWindP.fCross) {
+				// cross wind shakes the body: extra gusts, ~0.5x per m/s
+				lDrift16 += (randJitter(pJ) * (WORD)(fix16_mul(pJ->sWindP.fCross, F16(8)) >> 16));
+			}
 			if(pJ->sMods.fInstab != fix16_one) {
 				lDrift16 = (LONG)fix16_mul(lDrift16, pJ->sMods.fInstab);
 			}
@@ -469,6 +484,7 @@ static void stepFlight(tJumper *pJ, const tJumpInput *pIn) {
 		WORD wErr = wAlpha - JUMPER_ALPHA_OPT;
 		pJ->fBalanceErr += fix16_from_int(wErr < 0 ? -wErr : wErr) / 11; // ~degrees
 		++pJ->uwFlightTicks;
+		pJ->fWindSum += pJ->fWind;
 		if(pJ->uwPhaseTick == 4 && pJ->ubPose == POSE_TAKEOFF) {
 			setPose(pJ, POSE_FLIGHT);
 		}
@@ -530,6 +546,15 @@ static void stepGround(tJumper *pJ, UBYTE isFall) {
 void jumperStep(tJumper *pJ, const tJumpInput *pIn) {
 	++pJ->uwTick;
 	++pJ->uwPhaseTick;
+	// world clock for the wind (game speed scales world motion)
+	pJ->ubWorldFrac += (UBYTE)g_uwGameSpeed;
+	while(pJ->ubWorldFrac >= 100) {
+		pJ->ubWorldFrac -= 100;
+		++pJ->ulWorldTick;
+	}
+	if(pJ->sWindP.fVar) {
+		pJ->fWind = windAt(&pJ->sWindP, pJ->ulWorldTick, pJ->fX);
+	}
 	if(pJ->ubPoseBlend < 16) {
 		pJ->ubPoseBlend += pJ->ubPoseRate ? pJ->ubPoseRate : 2;
 		if(pJ->ubPoseBlend > 16) {

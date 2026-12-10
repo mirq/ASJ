@@ -20,10 +20,10 @@ static tTextBitMap *s_pTextBm;
 static fix16_t s_fWindShown;
 static tHudMeter s_sMeterShown;
 static tHudField s_pFields[HUD_FIELD_COUNT] = {
-	[HUD_FIELD_LEFT]  = {.uwX = 4,   .uwY = 3,  .uwW = 80,  .ubColor = HCOL_TEXT},
-	[HUD_FIELD_MID]   = {.uwX = 88,  .uwY = 3,  .uwW = 168, .ubColor = HCOL_ACCENT},
-	[HUD_FIELD_RIGHT] = {.uwX = 260, .uwY = 3,  .uwW = 60,  .ubColor = HCOL_TEXT},
-	[HUD_FIELD_DEBUG] = {.uwX = 4,   .uwY = 17, .uwW = 268, .ubColor = HCOL_DIM},
+	[HUD_FIELD_LEFT]  = {.uwX = 4,   .uwY = 0,  .uwW = 80,  .ubColor = HCOL_TEXT},
+	[HUD_FIELD_MID]   = {.uwX = 88,  .uwY = 0,  .uwW = 168, .ubColor = HCOL_ACCENT},
+	[HUD_FIELD_RIGHT] = {.uwX = 260, .uwY = 0,  .uwW = 60,  .ubColor = HCOL_TEXT},
+	[HUD_FIELD_DEBUG] = {.uwX = 4,   .uwY = 14, .uwW = 268, .ubColor = HCOL_DIM},
 };
 
 void hudCreate(tView *pView) {
@@ -117,7 +117,8 @@ void hudSetMeter(const tHudMeter *pM) {
 	}
 	tHudField *pMid = &s_pFields[HUD_FIELD_MID];
 	// the meter area covers the MID text field
-	blitRect(s_pBfr->pBack, pMid->uwX, pMid->uwY, pMid->uwW, METER_H + 1, HCOL_BG);
+	// the 9-row font (caps in rows 3..7) and the meter (rows 3..9) overlap
+	blitRect(s_pBfr->pBack, pMid->uwX, pMid->uwY, pMid->uwW, METER_Y + METER_H + 1 - pMid->uwY, HCOL_BG);
 	pMid->szText[0] = '\0'; // MID text redraws once the meter is off
 	*pS = *pM;
 	if(!pM->ubIsOn) {

@@ -1,0 +1,89 @@
+# ASJ core texts (menus, jump HUD, results). Master language: keys + order.
+# Widths: HUD MID field 168 px, HUD line 2 268 px, results panel 208 px.
+GAME_SUB [big,w=300] = Ski jumping
+PRESS_FIRE = Press fire
+FOOTER_NAV = Up/Down select   Fire OK   Right button back
+FOOTER_VALUE = Left/Right change   Fire OK   Right button back
+ON = On
+OFF = Off
+BACK = Back
+YES = Yes
+NO = No
+SAVED = Saved
+SAVE_FAILED = Could not write the disk (write protected?)
+
+MENU_CAREER = Career
+MENU_SINGLE = Single competition
+MENU_TEAM = Team competition
+MENU_TRAINING = Training
+MENU_REPLAYS = Replay studio
+MENU_RECORDS = Records
+MENU_OPTIONS = Options
+MENU_QUIT = Quit
+
+LANG_TITLE [big,w=300] = Language
+OPT_TITLE [big,w=300] = Options
+OPT_LANGUAGE = Language
+OPT_SPEED = Game speed
+OPT_SFX = Sound volume
+OPT_CONTROLS = Controls
+OPT_CONTROLS_TEXT = Gate: left button go.\nTakeoff: both buttons at the table edge.\nFlight: mouse forward/back (or up/down) balances the body.\nLanding: one button = telemark, both = two-footed.\nF5/F6 game speed. Esc leaves the jump.
+
+TRAIN_TITLE [big,w=300] = Training
+TRAIN_HILL = Hill
+TRAIN_WIND = Wind
+TRAIN_GATE = Gate
+TRAIN_ASSIST_TAKEOFF = Takeoff bar
+TRAIN_ASSIST_LANDING = Landing bar
+TRAIN_ASSIST_BALANCE = Balance gauge
+TRAIN_ASSIST_CUES = Help texts
+TRAIN_START = Start
+WIND_HEAD = Headwind
+WIND_TAIL = Tailwind
+WIND_RANDOM = Random
+
+HINT_TAKEOFF [w=168] = Takeoff!
+HINT_BALANCE [w=168] = Balance / L R: land
+HINT_LANDING [w=168] = Landing
+HINT_TELEMARK [w=168] = Telemark!
+HINT_TWOFOOT [w=168] = Two-foot landing
+HINT_FALL [w=168] = Fall!
+CUE_GATE_FREE [w=268] = Left: go   Right: next hill
+CUE_GATE [w=268] = Left: go
+CUE_INRUN [w=268] = L+R when the needle hits orange
+CUE_TELEMARK [w=268] = Telemark
+CUE_TWOFOOT [w=268] = Two-foot
+CUE_NOPUSH [w=268] = No takeoff push
+CUE_LATE_NOPUSH [w=268] = Too late: no push
+CUE_EARLY_NOPUSH [w=268] = Too early: no push
+CUE_PERFECT [w=268] = Perfect takeoff
+CUE_LATE [w=220] = Late takeoff ({0})
+CUE_EARLY [w=220] = Early takeoff ({0})
+CUE_ONEBTN [w=80] = One button
+CUE_LAND [w=268] = Land in orange: L or R telemark - both two-foot
+CUE_BALANCE [w=268] = Balance: mouse or up/down - keep orange
+CUE_SPEED [w=268] = Game speed {0}  (F5 slower  F6 faster)
+UNIT_KMH = km/h
+UNIT_M = m
+
+RES_DISTANCE [w=208] = Distance {0} m
+RES_TELEMARK [w=208] = Telemark
+RES_TWOFOOT [w=208] = Two-footed landing
+RES_FALL [w=208] = Fall
+RES_STYLE [w=208] = Style {0}   Dist {1}
+RES_TOTAL [w=208] = Total {0}
+RES_INFO [w=208] = Speed {0} km/h  wind {1}
+RES_NEXT [w=208] = Click for the next jump
+RES_CONTINUE [w=208] = Click to continue
+HINT_WAIT [w=168] = Wait for green...
+HINT_GO [w=168] = Go! {0} s
+HINT_DSQ [w=168] = Disqualified: no start
+RES_COMP [w=208] = Wind {0}  gate {1}
+WIND_VARIABLE = Variable
+WIND_STRENGTH = Wind strength
+WIND_GUSTS = Gusts
+GUSTS_NONE = None
+GUSTS_LIGHT = Light
+GUSTS_MEDIUM = Medium
+GUSTS_STRONG = Strong
+GUSTS_STORM = Storm

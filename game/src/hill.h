@@ -68,6 +68,17 @@ extern UBYTE g_ubHill;
 
 void hillSelect(UBYTE ubIdx);
 
+// Start distance for a gate offset in 1 m steps (+ = higher = longer) from
+// the current hill's default gate, clamped to the inrun
+#define HILL_GATE_STEP F16(1)
+fix16_t hillGateOffsetS(WORD wSteps);
+
+// Compensation (tools/host_sim.c --write-gates, hill_gates.c): points per
+// m/s of average headwind (subtracted; tailwind added x1.21, FIS-like) and
+// per metre of start lowered (added)
+extern const fix16_t g_pHillWindPts[];
+extern const fix16_t g_pHillGatePts[];
+
 // Terrain height at world x (linear interpolation, clamped to the table)
 fix16_t hillYAt(fix16_t fX);
 

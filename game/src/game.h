@@ -80,6 +80,7 @@
 #define HCOL_DIM 3
 
 typedef enum tGameState {
+	STATE_MENU,
 	STATE_JUMP,
 	STATE_COUNT
 } tGameState;
@@ -88,7 +89,8 @@ typedef enum tGameState {
 
 extern tStateManager *g_pGameStateManager;
 extern tState g_pGameStates[STATE_COUNT];
-extern tFont *g_pFont;
+extern tFont *g_pFont;     // small (9 rows)
+extern tFont *g_pFontBig;  // titles (18 rows)
 
 //-------------------------------------------------------------------- FUNCTIONS
 

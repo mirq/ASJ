@@ -3,7 +3,10 @@
 #include "hill.h"
 
 
-void scoringCompute(const tJumper *pJ, UWORD uwSeed, tJumpScore *pScore) {
+void scoringCompute(
+	const tJumper *pJ, UWORD uwSeed, fix16_t fGateLowered, UBYTE isWindComp,
+	tJumpScore *pScore
+) {
 	// Distance points
 	fix16_t fPts = g_sHillInfo.fKPoints + fix16_mul(g_sHillInfo.fMeterValue, pJ->fDistance - g_sHillInfo.fK);
 	pScore->fDistPts = fPts > 0 ? fPts : 0;
@@ -56,5 +59,15 @@ void scoringCompute(const tJumper *pJ, UWORD uwSeed, tJumpScore *pScore) {
 		}
 	}
 	pScore->uwStyleHalf = uwSum;
-	pScore->fTotal = pScore->fDistPts + fix16_from_int(uwSum) / 2;
+	pScore->fWindPts = 0;
+	if(isWindComp) {
+		fix16_t fF = g_pHillWindPts[g_ubHill];
+		pScore->fWindPts = pJ->fWindAvg > 0 ?
+			-fix16_mul(pJ->fWindAvg, fF) : fix16_mul(-pJ->fWindAvg, fix16_mul(fF, F16(1.21)));
+	}
+	pScore->fGatePts = fix16_mul(fGateLowered, g_pHillGatePts[g_ubHill]);
+	pScore->fTotal = pScore->fDistPts + fix16_from_int(uwSum) / 2 + pScore->fWindPts + pScore->fGatePts;
+	if(pScore->fTotal < 0) {
+		pScore->fTotal = 0;
+	}
 }

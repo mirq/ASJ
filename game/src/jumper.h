@@ -8,6 +8,7 @@
 #include "fastfix.h"
 #include <ace/types.h>
 #include "trig.h"
+#include "wind.h"
 
 #define JUMP_BTN_L 1
 #define JUMP_BTN_R 2
@@ -67,7 +68,12 @@ typedef struct tJumper {
 	WORD wSki;             // ski / body world angle (turn units, y up)
 	WORD wDrift;           // pitch instability rate (turn units / step, x16)
 	WORD wDriftAcc;        // instability carried over, 1/16 turn units
-	fix16_t fWind;         // m/s, + = headwind
+	fix16_t fWind;         // m/s, + = headwind, at the jumper NOW
+	tWindParams sWindP;    // dynamic wind (jumperSetWind); var 0 = constant
+	ULONG ulWorldTick;     // world time (steps x game speed) for the wind
+	UBYTE ubWorldFrac;
+	fix16_t fWindSum;      // sum of fWind over the flight steps
+	fix16_t fWindAvg;      // average headwind in the flight (compensation)
 	UBYTE isAirborne;      // left the table, not yet touched down
 	// takeoff
 	tTakeoffBtns eTakeoffBtns;
@@ -101,6 +107,9 @@ typedef struct tJumper {
 void jumperInit(tJumper *pJ, fix16_t fWind);
 // Same at an explicit start gate (distance from the inrun top); host tuning
 void jumperInitAtGate(tJumper *pJ, fix16_t fWind, fix16_t fGateS);
+
+// Dynamic wind (call after jumperInit*): replaces the constant wind
+void jumperSetWind(tJumper *pJ, const tWindParams *pWind);
 
 // One 1/50 s step
 void jumperStep(tJumper *pJ, const tJumpInput *pIn);

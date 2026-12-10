@@ -6,6 +6,7 @@
 #include "render.h"
 #include "text.h"
 #include "planeblit.h"
+#include "lang.h"
 
 #define PANEL_X (GAME_MARGIN + RESULTS_PANEL_X0)  // word aligned (planeFillRows)
 #define PANEL_Y 14
@@ -36,21 +37,20 @@ void resultsDestroy(void) {
 static void line(tBitMap *pBm, UWORD uwX, UWORD uwRow, char *sz, UBYTE ubColor) {
 	textSanitize(sz);
 	if(sz[0]) { // empty string = zero-width blit = memory corruption
-		fontDrawStr(g_pFont, pBm, uwX, PANEL_Y + 6 + uwRow * 11, sz, ubColor, FONT_COOKIE, s_pTextBm);
+		fontDrawStr(g_pFont, pBm, uwX, PANEL_Y + 3 + uwRow * 11, sz, ubColor, FONT_COOKIE, s_pTextBm);
 	}
 }
 
-void resultsDraw(const tJumper *pJ, const tJumpScore *pScore) {
-	char szDist[24], szLand[24], szJudges[48], szStyle[40], szTotal[24], szInfo[40];
+void resultsDraw(const tJumper *pJ, const tJumpScore *pScore, UBYTE isFreePlay) {
+	char szDist[48], szLand[48], szJudges[48], szStyle[48], szTotal[48], szInfo[48], szClick[48];
+	char szA[16], szB[16];
 	char *p;
 
-	p = textAppend(szDist, "DISTANCE ");
-	p = textAppendFix1(p, pJ->fDistance, 0);
-	textAppend(p, " M");
+	textAppendFix1(szA, pJ->fDistance, 0);
+	langFormat(szDist, sizeof(szDist), STR_RES_DISTANCE, szA, 0, 0, 0);
 
-	const char *szType = pJ->eLand == LAND_TELEMARK ? "TELEMARK" :
-		pJ->eLand == LAND_TWO_FOOT ? "TWO-FOOTED LANDING" : "FALL";
-	textAppend(szLand, szType);
+	textAppend(szLand, pJ->eLand == LAND_TELEMARK ? S(STR_RES_TELEMARK) :
+		pJ->eLand == LAND_TWO_FOOT ? S(STR_RES_TWOFOOT) : S(STR_RES_FALL));
 
 	p = szJudges;
 	for(UBYTE i = 0; i < JUDGE_COUNT; ++i) {
@@ -66,18 +66,24 @@ void resultsDraw(const tJumper *pJ, const tJumpScore *pScore) {
 		*p = '\0';
 	}
 
-	p = textAppend(szStyle, "STYLE ");
-	p = textAppendHalf(p, pScore->uwStyleHalf);
-	p = textAppend(p, "   DIST ");
-	textAppendFix1(p, pScore->fDistPts, 0);
+	textAppendHalf(szA, pScore->uwStyleHalf);
+	textAppendFix1(szB, pScore->fDistPts, 0);
+	langFormat(szStyle, sizeof(szStyle), STR_RES_STYLE, szA, szB, 0, 0);
 
-	p = textAppend(szTotal, "TOTAL ");
-	textAppendFix1(p, pScore->fTotal, 0);
+	textAppendFix1(szA, pScore->fTotal, 0);
+	langFormat(szTotal, sizeof(szTotal), STR_RES_TOTAL, szA, 0, 0, 0);
 
-	p = textAppend(szInfo, "SPEED ");
-	p = textAppendFix1(p, pJ->fTakeoffSpeed, 0);
-	p = textAppend(p, " KM/H  WIND ");
-	textAppendFix1(p, pJ->fWind, 1);
+	textAppendFix1(szA, pJ->fTakeoffSpeed, 0);
+	textAppendFix1(szB, pJ->fWind, 1);
+	langFormat(szInfo, sizeof(szInfo), STR_RES_INFO, szA, szB, 0, 0);
+	textAppend(szClick, S(isFreePlay ? STR_RES_NEXT : STR_RES_CONTINUE));
+	char szComp[48];
+	szComp[0] = '\0';
+	if(pScore->fWindPts || pScore->fGatePts) {
+		textAppendFix1(szA, pScore->fWindPts, 1);
+		textAppendFix1(szB, pScore->fGatePts, 1);
+		langFormat(szComp, sizeof(szComp), STR_RES_COMP, szA, szB, 0, 0);
+	}
 
 	for(UBYTE ubPage = 0; ubPage < RENDER_PAGE_COUNT; ++ubPage) {
 		tBitMap *pBm = renderGetPage(ubPage);
@@ -92,7 +98,7 @@ void resultsDraw(const tJumper *pJ, const tJumpScore *pScore) {
 		line(pBm, uwX, 3, szStyle, COL_TEXT);
 		line(pBm, uwX, 4, szTotal, COL_HI);
 		line(pBm, uwX, 5, szInfo, COL_DIM);
-		char szClick[] = "CLICK FOR THE NEXT JUMP";
+		line(pBm, uwX, 6, szComp, COL_DIM);
 		line(pBm, uwX, 7, szClick, COL_TEXT);
 	}
 }

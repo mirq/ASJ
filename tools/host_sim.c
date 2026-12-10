@@ -61,7 +61,7 @@ static tResult run(const char *szName, tJumpBot *pBot, fix16_t fWind, int isPrin
 	}
 	tJumpScore sScore;
 	memset(&sScore, 0, sizeof(sScore));
-	scoringCompute(&sJ, 1234, &sScore);
+	scoringCompute(&sJ, 1234, 0, 0, &sScore);
 	tResult r = {F(sJ.fDistance), F(sJ.fTakeoffSpeed), F(sScore.fTotal), sJ.eLand};
 	if(isPrint) {
 		printf("  %-22s wind %+4.1f v0 %5.1f km/h dist %6.1f m %-9s style %4.1f pts %6.1f impact %4.1f%s\n",
@@ -134,7 +134,7 @@ int main(int argc, char **argv) {
 		s_iVerbose = 1;
 		iOnly = atoi(argv[2]);
 	}
-	fix16_t pGates[16];
+	fix16_t pGates[16], pWindPts[16], pGatePts[16];
 	for(UBYTE h = 0; h < g_ubHillCount; ++h) {
 		if(iOnly >= 0 && h != iOnly) {
 			continue;
@@ -142,6 +142,23 @@ int main(int argc, char **argv) {
 		hillSelect(h);
 		s_fGate = isWrite ? tuneGate() : g_pHillGateS[h];
 		pGates[h] = s_fGate;
+		{
+			// compensation: points per m/s of headwind and per metre of gate
+			tJumpBot sB;
+			jumperBotInit(&sB, 0); tResult rH = run("", &sB, F16(1.0), 0);
+			jumperBotInit(&sB, 0); tResult rT = run("", &sB, -F16(1.0), 0);
+			fix16_t fKeep = s_fGate;
+			s_fGate = fKeep - F16(2); jumperBotInit(&sB, 0); tResult rUp = run("", &sB, 0, 0);
+			s_fGate = fKeep + F16(2); jumperBotInit(&sB, 0); tResult rDn = run("", &sB, 0, 0);
+			s_fGate = fKeep;
+			double fMv = F(g_sHillInfo.fMeterValue);
+			double fWp = (rH.fDist - rT.fDist) / 2.0 * fMv;
+			double fGp = (rUp.fDist - rDn.fDist) / 4.0 * fMv;
+			pWindPts[h] = (fix16_t)(fWp * 65536);
+			pGatePts[h] = (fix16_t)(fGp * 65536);
+			printf("  compensation: %.2f pts per m/s, %.2f pts per m of gate\n", fWp, fGp);
+			check(fWp > 0 && fGp > 0, "compensation factors positive");
+		}
 		double fK = F(g_sHillInfo.fK), fHs = F(g_sHillInfo.fHs);
 		printf("%s K%.0f HS%.0f gate %.1f m\n", g_szHillName, fK, fHs, F(s_fGate));
 		tJumpBot sBot;
@@ -193,6 +210,22 @@ int main(int argc, char **argv) {
 		check(rLateTwo.eLand != LAND_TELEMARK, "late both buttons: no telemark");
 		check(rHead.fDist >= rPerfect.fDist && rTail.fDist <= rPerfect.fDist, "headwind longer, tailwind shorter");
 
+		// dynamic wind: deterministic, constant when var = 0, varies otherwise
+		{
+			tWindParams sW = {F16(0.5), F16(1.2), 0, 77};
+			fix16_t fA = windAt(&sW, 100, F16(20)), fB = windAt(&sW, 100, F16(20));
+			fix16_t fMin = F16(99), fMax = -F16(99);
+			for(ULONG t = 0; t < 3000; t += 7) {
+				fix16_t f = windAt(&sW, t, F16(30));
+				if(f < fMin) fMin = f;
+				if(f > fMax) fMax = f;
+			}
+			check(fA == fB, "wind: deterministic");
+			check(fMax - fMin > F16(0.8) && fMin > -F16(2.5) && fMax < F16(3.5), "wind: varies within bounds");
+			tWindParams sC = {F16(1.0), 0, 0, 5};
+			check(windAt(&sC, 1234, F16(50)) == F16(1.0), "wind: var 0 = constant");
+		}
+
 		// stat / equipment modifiers (tJumperMods): direction checks
 		tJumperMods sMods;
 		jumperModsNeutral(&sMods); sMods.fLift = F16(1.03);
@@ -216,6 +249,16 @@ int main(int argc, char **argv) {
 		for(UBYTE h = 0; h < g_ubHillCount; ++h) {
 			fprintf(pOut, "\t%d, // %s, %.1f m below the inrun top\n",
 				(int)pGates[h], g_pHills[h].szName, F(pGates[h]));
+		}
+		fprintf(pOut, "};\n\n// points per m/s of average headwind (FIS-like wind compensation)\n");
+		fprintf(pOut, "const fix16_t g_pHillWindPts[] = {\n");
+		for(UBYTE h = 0; h < g_ubHillCount; ++h) {
+			fprintf(pOut, "\t%d, // %s, %.2f\n", (int)pWindPts[h], g_pHills[h].szName, F(pWindPts[h]));
+		}
+		fprintf(pOut, "};\n\n// points per metre the start is lowered\n");
+		fprintf(pOut, "const fix16_t g_pHillGatePts[] = {\n");
+		for(UBYTE h = 0; h < g_ubHillCount; ++h) {
+			fprintf(pOut, "\t%d, // %s, %.2f\n", (int)pGatePts[h], g_pHills[h].szName, F(pGatePts[h]));
 		}
 		fprintf(pOut, "};\n");
 		fclose(pOut);

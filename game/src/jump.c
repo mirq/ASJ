@@ -20,6 +20,8 @@
 #include "results.h"
 #include "scoring.h"
 #include "text.h"
+#include "lang.h"
+#include "sfx.h"
 #include <ace/utils/custom.h>
 
 #define MAX_STEPS_PER_FRAME 3
@@ -33,6 +35,17 @@
 tJumpSetup g_sJumpSetup;
 tJumpOutcome g_sJumpOutcome;
 static UBYTE s_isSetupReady;
+static UBYTE s_isCreated;     // heavy resources exist (first push)
+// Start light (competitions): red, then green with START_TIME to go
+#define LIGHT_OFF 0
+#define LIGHT_RED 1
+#define LIGHT_GREEN 2
+#define LIGHT_RED_TICKS 60          // steps at the gate before green
+#define START_TIME_TICKS 500        // 10 s after green, else DSQ
+static UBYTE s_ubLight;
+static UBYTE s_ubDsqLoops;         // > 0: disqualified, loops until back
+static UBYTE s_ubPrevPhase;
+static UBYTE s_isPrevPushed;
 
 static tView *s_pView;
 static tRandManager s_sRand;
@@ -79,11 +92,20 @@ static void startJump(void) {
 	if(g_ubHill != pSet->ubHill) {
 		hillSelect(pSet->ubHill);
 	}
-	// free play: wind -2.0 .. +2.0 m/s (+ = headwind)
-	fix16_t fWind = pSet->isRandomWind ?
-		(fix16_t)randUwMax(&s_sRand, 400) * 655 - F16(2.0) : pSet->fWind;
-	jumperInitAtGate(&s_sJumper, fWind, pSet->fGateS ? pSet->fGateS : g_pHillGateS[g_ubHill]);
+	tWindParams sWind = pSet->sWind;
+	if(pSet->isRandomWind) {
+		// mean -max .. +max m/s (+ = headwind), new gusts
+		fix16_t fMax = pSet->fRandomWindMax;
+		sWind.fMean = fix16_mul((fix16_t)randUwMax(&s_sRand, 2000) * 65 - F16(1.0), fMax);
+		sWind.uwSeed = randUw(&s_sRand);
+	}
+	jumperInitAtGate(&s_sJumper, sWind.fMean, pSet->fGateS ? pSet->fGateS : g_pHillGateS[g_ubHill]);
+	jumperSetWind(&s_sJumper, &sWind);
 	s_sJumper.sMods = pSet->sMods;
+	s_ubLight = pSet->isTraining ? LIGHT_OFF : LIGHT_RED;
+	s_ubDsqLoops = 0;
+	s_ubPrevPhase = JP_GATE;
+	s_isPrevPushed = 0;
 	s_sShown = s_sJumper;
 	s_wFlightTilt = 0;
 	if(pSet->eControl == JUMP_CONTROL_BOT) {
@@ -96,6 +118,7 @@ static void startJump(void) {
 	jumperBotInit(&s_sBot, pSet->eControl == JUMP_CONTROL_BOT ? pSet->ubBotSkill : 0);
 	jumperGfxSetKit(pSet->pKit);
 	g_sJumpOutcome.isDone = 0;
+	g_sJumpOutcome.isAborted = 0;
 	s_isResults = 0;
 	s_uwStoppedTicks = 0;
 	s_ubHudTick = 99; // rebuild the HUD texts right away
@@ -108,6 +131,52 @@ static void startJump(void) {
 	renderReset();
 }
 
+// One-shot sounds on physics events + the wind / ski loops
+static void jumpSounds(void) {
+	const tJumper *pJ = &s_sJumper;
+	if(pJ->isPushed && !s_isPrevPushed) {
+		sfxPlay(SFX_TAKEOFF);
+	}
+	s_isPrevPushed = pJ->isPushed;
+	if(pJ->ePhase != s_ubPrevPhase) {
+		if(pJ->ePhase == JP_OUTRUN) {
+			sfxPlay(pJ->fImpact > F16(5.5) ? SFX_LAND_HARD : SFX_LAND);
+			// the crowd: louder the further past K
+			fix16_t fRel = pJ->fDistance - g_sHillInfo.fK;
+			sfxPlay(fRel >= 0 ? SFX_CHEER_BIG : SFX_CHEER);
+		}
+		else if(pJ->ePhase == JP_FALL && s_ubPrevPhase == JP_FLIGHT) {
+			sfxPlay(SFX_FALL);
+			sfxPlay(SFX_GASP);
+		}
+		s_ubPrevPhase = pJ->ePhase;
+	}
+}
+
+static void loopSounds(void) {
+	const tJumper *pJ = &s_sJumper;
+	UBYTE ubSki = 0, ubWind = 6;
+	if(pJ->ePhase == JP_INRUN || pJ->ePhase == JP_OUTRUN) {
+		WORD wV = (WORD)(pJ->fSpeed >> 16); // m/s
+		ubSki = wV > 32 ? 64 : (UBYTE)(wV * 2);
+		ubWind = 6 + (UBYTE)(wV > 32 ? 32 : wV);
+	}
+	else if(pJ->ePhase == JP_FLIGHT || (pJ->ePhase == JP_FALL && pJ->isAirborne)) {
+		fix16_t fAx = pJ->fVx < 0 ? -pJ->fVx : pJ->fVx;
+		WORD wV = (WORD)(fAx >> 16);
+		ubWind = 16 + (UBYTE)(wV > 40 ? 40 : wV);
+	}
+	else if(pJ->ePhase == JP_FALL) {
+		WORD wV = (WORD)(pJ->fSpeed >> 16);
+		ubSki = wV > 20 ? 40 : (UBYTE)(wV * 2);
+	}
+	// gusty days are louder
+	fix16_t fW = pJ->fWind < 0 ? -pJ->fWind : pJ->fWind;
+	ubWind += (UBYTE)((fW * 4) >> 16);
+	sfxSetWind(ubWind > 64 ? 64 : ubWind);
+	sfxSetSki(ubSki);
+}
+
 static void cameraTrack(void) {
 	// chase camera beside the jumper; it follows his (smoothed) direction
 	// of travel, so the pitch tracks the flight path and the skis keep a
@@ -118,16 +187,31 @@ static void cameraTrack(void) {
 // MID text, shown whenever the meter is off
 static const char *hintText(void) {
 	switch(s_sJumper.ePhase) {
-		case JP_GATE: return g_sJumpSetup.szName[0] ? g_sJumpSetup.szName : g_szHillName;
-		case JP_INRUN: return "TAKEOFF!";
+		case JP_GATE:
+			if(s_ubDsqLoops) {
+				return S(STR_HINT_DSQ);
+			}
+			if(s_ubLight == LIGHT_RED) {
+				return S(STR_HINT_WAIT);
+			}
+			if(s_ubLight == LIGHT_GREEN) {
+				static char szGo[32];
+				char szN[6];
+				UWORD uwLeft = LIGHT_RED_TICKS + START_TIME_TICKS - s_sJumper.uwTick;
+				textAppendUInt(szN, (uwLeft + 49) / 50);
+				langFormat(szGo, sizeof(szGo), STR_HINT_GO, szN, 0, 0, 0);
+				return szGo;
+			}
+			return g_sJumpSetup.szName[0] ? g_sJumpSetup.szName : g_szHillName;
+		case JP_INRUN: return S(STR_HINT_TAKEOFF);
 		case JP_FLIGHT:
-			return s_sJumper.uwLandPressTick ? "LANDING" : "BALANCE / L R: LAND";
+			return s_sJumper.uwLandPressTick ? S(STR_HINT_LANDING) : S(STR_HINT_BALANCE);
 		case JP_OUTRUN:
 		case JP_STOPPED:
-			if(s_sJumper.eLand == LAND_TELEMARK) return "TELEMARK!";
-			if(s_sJumper.eLand == LAND_TWO_FOOT) return "TWO-FOOT LANDING";
-			return s_sJumper.eLand == LAND_FALL ? "FALL!" : "";
-		case JP_FALL: return "FALL!";
+			if(s_sJumper.eLand == LAND_TELEMARK) return S(STR_HINT_TELEMARK);
+			if(s_sJumper.eLand == LAND_TWO_FOOT) return S(STR_HINT_TWOFOOT);
+			return s_sJumper.eLand == LAND_FALL ? S(STR_HINT_FALL) : "";
+		case JP_FALL: return S(STR_HINT_FALL);
 		default: return "";
 	}
 }
@@ -239,52 +323,61 @@ static void cueText(char *p) {
 	const tJumper *pJ = &s_sJumper;
 	*p = '\0';
 	if(s_ubSpeedMsg) {
-		p = textAppend(p, "GAME SPEED ");
-		p = textAppendUInt(p, g_uwGameSpeed);
-		textAppend(p, "  (F5 SLOWER  F6 FASTER)");
+		char szN[8];
+		textAppendUInt(szN, g_uwGameSpeed);
+		langFormat(p, HUD_BFR_LEN, STR_CUE_SPEED, szN, 0, 0, 0);
 		return;
 	}
 	if(!(g_sJumpSetup.ubAssists & ASSIST_CUES)) {
+		if(pJ->ePhase == JP_GATE && g_sJumpSetup.szInfo[0]) {
+			textAppend(p, g_sJumpSetup.szInfo);
+		}
 		return;
 	}
 	switch(pJ->ePhase) {
 		case JP_GATE:
-			textAppend(p, g_sJumpSetup.isFreePlay ? "LEFT: GO   RIGHT: NEXT HILL" : "LEFT: GO");
+			textAppend(p, g_sJumpSetup.isFreePlay ? S(STR_CUE_GATE_FREE) : S(STR_CUE_GATE));
+			if(g_sJumpSetup.szInfo[0]) {
+				p = textAppend(p, "   ");
+				textAppend(p, g_sJumpSetup.szInfo);
+			}
 			break;
 		case JP_INRUN:
-			textAppend(p, pJ->eTakeoffBtns == TAKEOFF_NONE ?
-				"L+R WHEN THE NEEDLE HITS ORANGE" : "");
+			textAppend(p, pJ->eTakeoffBtns == TAKEOFF_NONE ? S(STR_CUE_INRUN) : "");
 			break;
 		case JP_FLIGHT:
 			if(pJ->uwLandPressTick) {
-				textAppend(p, pJ->isSplit ? "TELEMARK" : "TWO-FOOT");
+				textAppend(p, pJ->isSplit ? S(STR_CUE_TELEMARK) : S(STR_CUE_TWOFOOT));
 			}
 			else if(pJ->uwPhaseTick < 75 && pJ->uwPhaseTick > 4) {
 				// takeoff verdict for 1.5 s
 				if(pJ->eTakeoffBtns == TAKEOFF_NONE) {
-					textAppend(p, "NO TAKEOFF PUSH");
+					textAppend(p, S(STR_CUE_NOPUSH));
 				}
 				else if(pJ->fTakeoffQuality <= 0) {
-					textAppend(p, pJ->fTakeoffDist < 0 ? "TOO LATE: NO PUSH" : "TOO EARLY: NO PUSH");
+					textAppend(p, pJ->fTakeoffDist < 0 ? S(STR_CUE_LATE_NOPUSH) : S(STR_CUE_EARLY_NOPUSH));
 				}
 				else {
 					UWORD uwQ = (UWORD)(fix16_mul(pJ->fTakeoffQuality, F16(100)) >> 16);
-					p = textAppend(p, uwQ >= 95 ? "PERFECT TAKEOFF" :
-						(pJ->fTakeoffDist < 0 ? "LATE TAKEOFF (" : "EARLY TAKEOFF ("));
-					if(uwQ < 95) {
-						p = textAppendUInt(p, uwQ);
-						p = textAppend(p, ")");
+					if(uwQ >= 95) {
+						p = textAppend(p, S(STR_CUE_PERFECT));
+					}
+					else {
+						char szQ[8];
+						textAppendUInt(szQ, uwQ);
+						p = langFormat(p, 48, pJ->fTakeoffDist < 0 ? STR_CUE_LATE : STR_CUE_EARLY, szQ, 0, 0, 0);
 					}
 					if(pJ->eTakeoffBtns == TAKEOFF_ONE) {
-						textAppend(p, " ONE BUTTON");
+						p = textAppend(p, " ");
+						textAppend(p, S(STR_CUE_ONEBTN));
 					}
 				}
 			}
 			else if(s_fLandT >= 0 && s_fLandT <= LAND_CUE_T) {
-				textAppend(p, "LAND IN ORANGE: L OR R TELEMARK - BOTH TWO-FOOT");
+				textAppend(p, S(STR_CUE_LAND));
 			}
 			else {
-				textAppend(p, "BALANCE: MOUSE OR UP/DOWN - KEEP ORANGE");
+				textAppend(p, S(STR_CUE_BALANCE));
 			}
 			break;
 		default:
@@ -300,6 +393,16 @@ static UWORD strLen(const char *sz) {
 	return uwLen;
 }
 
+// HUD wind: at the jumper in the air, else the hill average ("live"),
+// rounded to 0.1 m/s so the arrow only redraws when the figure changes
+static fix16_t shownWind(void) {
+	const tJumper *pJ = &s_sJumper;
+	fix16_t fW = (pJ->ePhase == JP_FLIGHT) ? pJ->fWind :
+		windHillAverage(&pJ->sWindP, pJ->ulWorldTick);
+	fix16_t fQ = (fW >= 0 ? fW + 3277 : fW - 3277) / 6554;
+	return fQ * 6554;
+}
+
 static void buildHud(void) {
 	const tJumper *pJ = &s_sJumper;
 	char *p;
@@ -307,7 +410,8 @@ static void buildHud(void) {
 	p = s_pHud[HUD_FIELD_LEFT];
 	if(pJ->fDistance) {
 		p = textAppendFix1(p, pJ->fDistance, 0);
-		textAppend(p, " M");
+		p = textAppend(p, " ");
+		textAppend(p, S(STR_UNIT_M));
 	}
 	else if(pJ->ePhase == JP_INRUN || pJ->ePhase == JP_FLIGHT) {
 		fix16_t fV = pJ->fSpeed;
@@ -318,7 +422,8 @@ static void buildHud(void) {
 			fV = fAx > fAy ? fAx + ((fAy * 3) >> 3) : fAy + ((fAx * 3) >> 3);
 		}
 		p = textAppendFix1(p, fix16_mul(fV, F16(3.6)), 0);
-		textAppend(p, " KM/H");
+		p = textAppend(p, " ");
+		textAppend(p, S(STR_UNIT_KMH));
 	}
 	else {
 		p = textAppend(p, "K");
@@ -327,7 +432,7 @@ static void buildHud(void) {
 		textAppendUInt(p, g_sHillInfo.fHs >> 16);
 	}
 	textAppend(s_pHud[HUD_FIELD_MID], hintText());
-	textAppendFix1(s_pHud[HUD_FIELD_RIGHT], pJ->fWind, 1);
+	textAppendFix1(s_pHud[HUD_FIELD_RIGHT], shownWind(), 1);
 
 	p = s_pHud[HUD_FIELD_DEBUG];
 	*p = '\0';
@@ -367,30 +472,7 @@ static void buildHud(void) {
 	}
 }
 
-void gsJumpCreate(void) {
-	s_pView = viewCreate(0,
-		TAG_VIEW_COPLIST_MODE, VIEW_COPLIST_MODE_RAW,
-		TAG_VIEW_COPLIST_RAW_COUNT, COP_COUNT,
-		TAG_DONE
-	);
-	renderCreate(s_pView);
-	hudCreate(s_pView);
-	jumperGfxCreate(s_pView, renderGetVPort()->pPalette);
-	inputCreate();
-	randInit(&s_sRand, 2184 + timerGet(), 1911);
-	s_isBot = 0;
-	s_isDebug = 0; // F1: beam-line readout (costs ~30 lines when on)
-	s_uwJumpCount = 0;
-	if(!s_isSetupReady) {
-		// no mode filled the setup yet (no menu): free play
-		jumpSetupDefault(&g_sJumpSetup);
-		s_isSetupReady = 1;
-	}
-	for(UBYTE i = 0; i < HUD_FIELD_COUNT; ++i) {
-		s_pHud[i][0] = '\0';
-	}
-	startJump();
-
+static void viewShow(void) {
 	viewLoad(s_pView);
 	// display window exactly between the copper's colour 0 switches
 	// (game.h COP_EDGE_*): colour 0 turns sky 3 px in from the left and
@@ -402,11 +484,43 @@ void gsJumpCreate(void) {
 		(UBYTE)(s_pView->ubPosX + s_pView->uwWidth - 256 - DIW_TRIM_R);
 	// sprites in front of the playfield
 	g_pCustom->bplcon2 = 0x24;
+	systemSetDmaBit(DMAB_SPRITE, 1);
+}
+
+void gsJumpCreate(void) {
+	if(!s_isSetupReady) {
+		// no mode filled the setup: free play
+		jumpSetupDefault(&g_sJumpSetup);
+		s_isSetupReady = 1;
+	}
+	if(!s_isCreated) {
+		// first push: the menu runs with the OS off, the loads need it
+		systemUse();
+		s_pView = viewCreate(0,
+			TAG_VIEW_COPLIST_MODE, VIEW_COPLIST_MODE_RAW,
+			TAG_VIEW_COPLIST_RAW_COUNT, COP_COUNT,
+			TAG_DONE
+		);
+		renderCreate(s_pView);
+		hudCreate(s_pView);
+		jumperGfxCreate(s_pView, renderGetVPort()->pPalette);
+		randInit(&s_sRand, 2184 + timerGet(), 1911);
+		s_isDebug = 0; // F1: beam-line readout (costs ~30 lines when on)
+		systemUnuse();
+		// blitter-heavy: only once ACE owns the blitter (OS off)
+		jumperGfxPrewarm();
+		s_isCreated = 1;
+	}
+	inputCreate();
+	s_isBot = 0;
+	s_uwJumpCount = 0;
+	for(UBYTE i = 0; i < HUD_FIELD_COUNT; ++i) {
+		s_pHud[i][0] = '\0';
+	}
+	startJump();
+	viewShow();
+	keyUse(KEY_ESCAPE);
 	s_uwLastTimer = timerGet();
-	s_uwLoopFrame = s_uwLastTimer;
-	systemUnuse();
-	// blitter-heavy: only once ACE owns the blitter (OS off)
-	jumperGfxPrewarm();
 	s_uwLoopFrame = timerGet();
 	s_uwSwapFrame = (UWORD)(timerGet() - 1); // no swap pending
 }
@@ -415,7 +529,11 @@ void gsJumpLoop(void) {
 	UWORD uwLoopStart = getRayPos().bfPosY;
 	UWORD uwLoopStartFrame = timerGet();
 	if(keyUse(KEY_ESCAPE)) {
-		gameExit();
+		// back to the menu; the outcome says why
+		if(!g_sJumpOutcome.isDone) {
+			g_sJumpOutcome.isAborted = 1;
+		}
+		statePop(g_pGameStateManager);
 		return;
 	}
 	// The HUD is single buffered: touch it only here, right after the
@@ -424,14 +542,14 @@ void gsJumpLoop(void) {
 	for(UBYTE i = 0; i < HUD_FIELD_COUNT; ++i) {
 		hudSetText(i, s_pHud[i]);
 	}
-	hudSetWind(s_sJumper.fWind);
+	hudSetWind(shownWind());
 	tHudMeter sMeter;
 	meterCompute(&sMeter);
 	hudSetMeter(&sMeter);
 	s_uwHudLines = beamSince(uwT);
 	if(s_isResults == 1) {
 		// draw the panel once on both pages, now, in vertical blank
-		resultsDraw(&s_sJumper, &s_sScore);
+		resultsDraw(&s_sJumper, &s_sScore, g_sJumpSetup.isFreePlay);
 		s_isResults = 2;
 	}
 
@@ -472,8 +590,14 @@ void gsJumpLoop(void) {
 	tJumpInput sIn;
 	inputPoll(&sIn);
 	if(s_isResults) {
-		if(g_sJumpSetup.isFreePlay && inputAnyPressed(&sIn)) {
-			startJump();
+		if(inputAnyPressed(&sIn)) {
+			if(g_sJumpSetup.isFreePlay) {
+				startJump();
+			}
+			else {
+				statePop(g_pGameStateManager); // the mode reads g_sJumpOutcome
+				return;
+			}
 		}
 	}
 	else {
@@ -509,6 +633,33 @@ void gsJumpLoop(void) {
 		if(s_isSlow) {
 			uwSteps = (++s_ubSlowTick & 3) ? 0 : 1; // look at the animation
 		}
+		// start light (competitions): no start on red; DSQ after the time
+		if(s_sJumper.ePhase == JP_GATE && s_ubLight != LIGHT_OFF) {
+			if(s_ubLight == LIGHT_RED) {
+				sIn.ubPressed = 0;
+				if(s_sJumper.uwTick >= LIGHT_RED_TICKS) {
+					s_ubLight = LIGHT_GREEN;
+					sfxPlay(SFX_GO);
+					s_ubHudTick = 99;
+				}
+			}
+			else if(!s_ubDsqLoops && s_sJumper.uwTick >= LIGHT_RED_TICKS + START_TIME_TICKS) {
+				s_ubDsqLoops = 1;
+				sIn.ubPressed = 0;
+				sfxPlay(SFX_GASP);
+				s_ubHudTick = 99;
+			}
+			if(s_ubDsqLoops) {
+				sIn.ubPressed = 0;
+				if(++s_ubDsqLoops >= 100) {
+					g_sJumpOutcome.isDsq = 1;
+					g_sJumpOutcome.isDone = 1;
+					g_sJumpOutcome.fDistance = 0;
+					statePop(g_pGameStateManager);
+					return;
+				}
+			}
+		}
 		// a button press in a loop without a physics step (F3 slow motion)
 		// waits for the next step instead of being lost
 		sIn.ubPressed |= s_ubPendingPress;
@@ -527,6 +678,7 @@ void gsJumpLoop(void) {
 				}
 			}
 			jumperStep(&s_sJumper, &sIn);
+			jumpSounds();
 			// button edges apply once per frame
 			sIn.ubPressed = 0;
 			sIn.wLean = 0;
@@ -535,13 +687,18 @@ void gsJumpLoop(void) {
 			}
 		}
 		s_uwPhysLines = beamSince(uwT);
+		loopSounds();
 		if(s_sJumper.ePhase == JP_STOPPED && ++s_uwStoppedTicks >= RESULTS_DELAY / 2) {
-			scoringCompute(&s_sJumper, randUw(&s_sRand), &s_sScore);
+			scoringCompute(
+				&s_sJumper, randUw(&s_sRand), g_sJumpSetup.fGateLowered,
+				g_sJumpSetup.isWindComp, &s_sScore
+			);
+			sfxPlay(SFX_DING);
 			s_isResults = 1;
 			tJumpOutcome *pOut = &g_sJumpOutcome;
 			pOut->fDistance = s_sJumper.fDistance;
 			pOut->eLand = s_sJumper.eLand;
-			pOut->fWind = s_sJumper.fWind;
+			pOut->fWind = s_sJumper.fWindAvg;
 			pOut->fTakeoffSpeed = s_sJumper.fTakeoffSpeed;
 			pOut->fGateS = g_sJumpSetup.fGateS ? g_sJumpSetup.fGateS : g_pHillGateS[g_ubHill];
 			pOut->sScore = s_sScore;
@@ -705,8 +862,17 @@ void jumpRestart(void) {
 }
 
 void gsJumpDestroy(void) {
-	systemUse();
+	// popped back to the menu: keep everything for the next jump
+	sfxLoopsOff();
 	inputDestroy();
+	systemSetDmaBit(DMAB_SPRITE, 0);
+}
+
+void jumpShutdown(void) {
+	if(!s_isCreated) {
+		return;
+	}
+	s_isCreated = 0;
 	jumperGfxDestroy();
 	hudDestroy();
 	renderDestroy();

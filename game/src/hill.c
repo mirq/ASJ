@@ -36,3 +36,11 @@ fix16_t hillDistAt(fix16_t fX) {
 	}
 	return lerpTable(g_pHillDist, g_sHillInfo.uwDistCount, fX);
 }
+
+fix16_t hillGateOffsetS(WORD wSteps) {
+	fix16_t fS = g_pHillGateS[g_ubHill] - (fix16_t)wSteps * HILL_GATE_STEP;
+	fix16_t fMax = ((fix16_t)(g_sHillInfo.uwInrunCount - 1) << HILL_STEP_SHIFT) - F16(30);
+	if(fS < 0) fS = 0;
+	if(fS > fMax) fS = fMax;
+	return fS;
+}

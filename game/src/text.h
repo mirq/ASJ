@@ -12,7 +12,9 @@ char *textAppendFix1(char *p, fix16_t fVal, UBYTE isSigned);
 // half points (e.g. judge notes) as "19.5"
 char *textAppendHalf(char *p, UWORD uwHalf);
 
-// Replaces characters the Silkscreen font has no glyph for with spaces.
+// Replaces characters the game font (g_pFont) has no glyph for with spaces
+// (keeps '\n'). Big-font text must only use glyphs of the small font too
+// (tools/make_font.py makes both from the same set).
 // A missing glyph is zero pixels wide and fontDrawStr then issues a
 // zero-width blit = memory corruption (seen as a garbage screen).
 void textSanitize(char *sz);

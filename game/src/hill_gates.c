@@ -7,5 +7,25 @@ const fix16_t g_pHillGateS[] = {
 	3473408, // NORTH CREST, 53.0 m below the inrun top
 	3440640, // GRANITE RIDGE, 52.5 m below the inrun top
 	2654208, // ICE FALLS, 40.5 m below the inrun top
-	1933312, // THUNDER PEAK, 29.5 m below the inrun top
+	1966080, // THUNDER PEAK, 30.0 m below the inrun top
+};
+
+// points per m/s of average headwind (FIS-like wind compensation)
+const fix16_t g_pHillWindPts[] = {
+	104857, // PINE HOLLOW, 1.60
+	235929, // BIRCH VALLEY, 3.60
+	327680, // NORTH CREST, 5.00
+	501351, // GRANITE RIDGE, 7.65
+	845412, // ICE FALLS, 12.90
+	1572860, // THUNDER PEAK, 24.00
+};
+
+// points per metre the start is lowered
+const fix16_t g_pHillGatePts[] = {
+	367001, // PINE HOLLOW, 5.60
+	314572, // BIRCH VALLEY, 4.80
+	294912, // NORTH CREST, 4.50
+	294912, // GRANITE RIDGE, 4.50
+	196607, // ICE FALLS, 3.00
+	206437, // THUNDER PEAK, 3.15
 };

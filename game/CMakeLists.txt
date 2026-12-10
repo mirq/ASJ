@@ -48,10 +48,24 @@ add_custom_command(TARGET ${GAME_LINKED} POST_BUILD
 target_link_libraries(${GAME_LINKED} ace)
 
 # Assets
+# Fonts (tools/make_font.py): 9-row small font with Latin-2 capitals, and
+# the same glyphs scaled 2x for titles
 convertFont(
 	TARGET ${GAME_LINKED}
-	SOURCE ${RES_DIR}/silkscreen DESTINATION ${DATA_DIR}/silkscreen.fnt
+	SOURCE ${RES_DIR}/font_small DESTINATION ${DATA_DIR}/font.fnt
 )
+convertFont(
+	TARGET ${GAME_LINKED}
+	SOURCE ${RES_DIR}/font_big DESTINATION ${DATA_DIR}/font_big.fnt
+)
+
+# Language tables (tools/make_lang.py), copied as they are. configure_file
+# re-runs CMake when a table changes.
+file(GLOB LANG_FILES ${RES_DIR}/lang/*.dat)
+foreach(LANG_FILE ${LANG_FILES})
+	get_filename_component(LANG_NAME ${LANG_FILE} NAME_WE)
+	configure_file(${LANG_FILE} ${DATA_DIR}/lang_${LANG_NAME}.dat COPYONLY)
+endforeach()
 
 # Far landscape panorama (tools/make_art.py): 1bpp, plane P0, colour from
 # a copper gradient. Not interleaved - it is copied one plane at a time.

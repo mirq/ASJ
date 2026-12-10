@@ -1,6 +1,7 @@
 /* ASJ - tiny string formatting */
 #include "text.h"
 #include "fastfix.h"
+#include "game.h"
 
 char *textAppend(char *p, const char *s) {
 	while(*s) {
@@ -58,14 +59,16 @@ char *textAppendHalf(char *p, UWORD uwHalf) {
 }
 
 void textSanitize(char *sz) {
+	// font-aware: ACE's fontGlyphWidth reads pCharOffsets[c + 1], which only
+	// exists for c + 1 < ubChars; a code past the table or without a glyph
+	// (zero width) would blit garbage / a zero-width blit
+	const tFont *pFont = g_pFont;
 	for(; *sz; ++sz) {
-		char c = *sz;
-		UBYTE isOk = (
-			(c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= ':') ||
-			c == ' ' || c == '!' || c == '(' || c == ')' || c == '+' || c == '-' ||
-			c == '.' || c == '/' || c == '<' || c == '>' || c == '_'
-		);
-		if(!isOk) {
+		UBYTE c = (UBYTE)*sz;
+		if(c == '\n') {
+			continue;
+		}
+		if(!pFont || c + 1 >= pFont->ubChars || !fontGlyphWidth(pFont, (char)c)) {
 			*sz = ' ';
 		}
 	}
