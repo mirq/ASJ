@@ -1,0 +1,668 @@
+/* ASJ - the jump state: gate, inrun, takeoff, flight, landing, outrun,
+ * results panel, next jump. */
+#include "jump.h"
+#include <ace/managers/key.h>
+#include <ace/managers/game.h>
+#include <ace/managers/rand.h>
+#include <ace/managers/system.h>
+#include <ace/managers/timer.h>
+#include "game.h"
+#include "hud.h"
+#include "render.h"
+#include "camera.h"
+#include "trig.h"
+#include "hill.h"
+#include "input.h"
+#include "jumper.h"
+#include "jumper_bot.h"
+#include "jumper_gfx.h"
+#include "falls_data.h"
+#include "results.h"
+#include "scoring.h"
+#include "text.h"
+#include <ace/utils/custom.h>
+
+#define MAX_STEPS_PER_FRAME 3
+// Locked 25 fps: every loop lasts exactly 2 frames and simulates exactly 2
+// physics steps. The full scene (oblique variable-width hill, landscape,
+// marks, sprite jumper) does not fit one frame on a chip-RAM-only 68000,
+// and a loop alternating between 1, 2 and 3 frames reads as stutter.
+#define FRAMES_PER_LOOP 2
+#define RESULTS_DELAY 40         // steps after stopping before the panel
+
+static tView *s_pView;
+static tRandManager s_sRand;
+static tJumper s_sJumper;
+static tJumper s_sShown;   // state the current frame shows (hill + sprite)
+static tJumpBot s_sBot;
+static tJumpScore s_sScore;
+static UBYTE s_isBot;
+static UBYTE s_isDebug;
+static UBYTE s_isResults;
+static UBYTE s_isSlow;          // F3: debug slow motion (physics 1/4)
+static UBYTE s_ubSlowTick;
+static UBYTE s_ubPendingPress;  // buttons pressed in a loop without a physics step
+static UWORD s_uwFallStart;     // tick the ragdoll started (0 = none)
+static UBYTE s_ubFallVariant;
+static UWORD s_uwStoppedTicks;
+static UWORD s_uwLastTimer;
+static UWORD s_uwWorstLines;
+static UWORD s_uwJumpCount;
+static UWORD s_uwFrameSteps; // vblanks the last loop took (1 = 50 fps)
+static UWORD s_uwLoopLines;  // beam lines from loop start to the frame end
+static UBYTE s_ubHudTick;
+static UWORD s_uwLoopFrame;  // timer value when the last loop ended
+static UWORD s_uwLoopSteps = 1; // frames the last loop took
+static UWORD s_uwSwapFrame;     // timerGet() at the last copper swap request
+static WORD s_wFlightTilt;      // display tilt in flight (turn units)
+#define FLIGHT_LEVEL_ANGLE ANGLE_DEG(-1)
+static UWORD s_uwPhysLines, s_uwGfxLines, s_uwHudLines, s_uwBuildLines, s_uwViewLines;
+
+// measured frame rate: loops finished during the last >= 50 vblanks
+static UWORD s_uwFpsLoops, s_uwFpsFrames;
+static UWORD s_uwFps10;      // fps * 10 of the last finished window
+static UWORD s_uwFpsMin10;   // slowest window of this jump (fps * 10)
+static UBYTE s_ubExperiment; // F4 render experiment, see gsJumpLoop
+
+// HUD text buffers. The debug line once grew past a 40 byte buffer and
+// overwrote g_sCamera (next in BSS) - blank frames, camera thousands of
+// metres away. Size generously and check in buildHud.
+#define HUD_BFR_LEN 96
+static char s_pHud[HUD_FIELD_COUNT][HUD_BFR_LEN];
+
+static void startJump(void) {
+	// wind -2.0 .. +2.0 m/s (+ = headwind)
+	fix16_t fWind = (fix16_t)randUwMax(&s_sRand, 400) * 655 - F16(2.0);
+	jumperInit(&s_sJumper, fWind);
+	s_sShown = s_sJumper;
+	s_wFlightTilt = 0;
+	jumperBotInit(&s_sBot, 0);
+	s_isResults = 0;
+	s_uwStoppedTicks = 0;
+	s_ubHudTick = 99; // rebuild the HUD texts right away
+	s_uwWorstLines = 0;
+	s_uwFallStart = 0;
+	s_uwFpsMin10 = 999;
+	++s_uwJumpCount;
+	// chase camera straight at its framing beside the jumper
+	cameraFollow(s_sJumper.fX, s_sJumper.fY, s_sJumper.wSki, 1);
+	renderReset();
+}
+
+static void cameraTrack(void) {
+	// chase camera beside the jumper; it follows his (smoothed) direction
+	// of travel, so the pitch tracks the flight path and the skis keep a
+	// near-steady angle on screen
+	cameraFollow(s_sJumper.fX, s_sJumper.fY, s_sJumper.wSki, 0);
+}
+
+// MID text, shown whenever the meter is off
+static const char *hintText(void) {
+	switch(s_sJumper.ePhase) {
+		case JP_GATE: return g_szHillName;
+		case JP_INRUN: return "TAKEOFF!";
+		case JP_FLIGHT:
+			return s_sJumper.uwLandPressTick ? "LANDING" : "BALANCE / L R: LAND";
+		case JP_OUTRUN:
+		case JP_STOPPED:
+			if(s_sJumper.eLand == LAND_TELEMARK) return "TELEMARK!";
+			if(s_sJumper.eLand == LAND_TWO_FOOT) return "TWO-FOOT LANDING";
+			return s_sJumper.eLand == LAND_FALL ? "FALL!" : "";
+		case JP_FALL: return "FALL!";
+		default: return "";
+	}
+}
+
+//---------------------------------------------------------------- HUD meter
+
+#define METER_END (HUD_METER_W - 1)
+#define METER_PX_PER_S 160           // time meters: 1 s over the bar
+#define LAND_CUE_T F16(1.0)          // landing meter from 1 s before touchdown
+
+static fix16_t s_fLandT;             // estimated time to touchdown (s), or -1
+static UBYTE s_ubSpeedMsg;           // loops left showing "GAME SPEED n"
+static UBYTE s_isGauge;              // flight balance: vertical sprite gauge
+static WORD s_wGaugePx;
+
+// Time to touchdown from the height over the terrain and the closing speed
+// against its slope; -1 while not closing in
+static fix16_t landingTime(const tJumper *pJ) {
+	fix16_t fH = jumperHeightAboveGround(pJ);
+	fix16_t fSlope = hillYAt(pJ->fX + F16(0.5)) - hillYAt(pJ->fX - F16(0.5));
+	fix16_t fClose = fix16_mul(fSlope, pJ->fVx) - pJ->fVy; // m/s towards the snow
+	if(fClose < F16(0.5) || fH <= 0) {
+		return fH <= 0 ? 0 : -F16(1);
+	}
+	return fix16_div(fH, fClose);
+}
+
+static WORD timePx(fix16_t fT) {
+	return METER_END - (WORD)((fT * METER_PX_PER_S) >> 16);
+}
+
+// One meter per moment of the jump: takeoff timing on the inrun, balance in
+// the flight (sprite gauge), landing timing near the snow
+static void meterCompute(tHudMeter *pM) {
+	const tJumper *pJ = &s_sJumper;
+	pM->ubIsOn = 0;
+	pM->wZoneLo = 1;
+	pM->wZoneHi = 0;
+	pM->wBestLo = 1;
+	pM->wBestHi = 0;
+	s_fLandT = -F16(1);
+	s_isGauge = 0;
+	if(s_isResults) {
+		return;
+	}
+	if(pJ->ePhase == JP_INRUN && pJ->eTakeoffBtns == TAKEOFF_NONE && pJ->fSpeed > F16(1)) {
+		// needle = time to the edge (1 s over the bar, the edge at the right
+		// end); accent = perfect push (<= 1 m before), dim = >= half a push
+		fix16_t fToEdge = ((fix16_t)(g_sHillInfo.uwInrunCount - 1) << HILL_STEP_SHIFT) - pJ->fS;
+		// px per metre at the REAL-time speed (game speed slows the world)
+		fix16_t fVReal = pJ->fSpeed * (WORD)g_uwGameSpeed / 100;
+		fix16_t fPxPerM = fix16_div(F16(METER_PX_PER_S), fVReal);
+		pM->ubIsOn = 1;
+		pM->wNeedle = METER_END - (WORD)(fix16_mul(fToEdge, fPxPerM) >> 16);
+		pM->wBestLo = METER_END - (WORD)(fix16_mul(F16(1.0), fPxPerM) >> 16);
+		pM->wBestHi = METER_END;
+		pM->wZoneLo = METER_END - (WORD)(fix16_mul(F16(3.0), fPxPerM) >> 16);
+		pM->wZoneHi = pM->wBestLo - 1;
+		if(pM->wNeedle < 0) {
+			pM->wNeedle = 0;
+		}
+		return;
+	}
+	if(pJ->ePhase != JP_FLIGHT) {
+		return;
+	}
+	if(pJ->uwLandPressTick) {
+		return; // landing chosen: no meter
+	}
+	if(pJ->fX > g_sHillInfo.fKx / 2) {
+		s_fLandT = landingTime(pJ);
+		if(s_fLandT > 0) {
+			s_fLandT = s_fLandT * 100 / (WORD)g_uwGameSpeed; // world -> real s
+		}
+	}
+	if(s_fLandT >= 0 && s_fLandT <= LAND_CUE_T) {
+		// landing: needle = time to touchdown (real s), touchdown at the
+		// right end. Host check (all hills, perfect flight, one button):
+		// 0.25..0.45 s before = full-distance telemark; within the last
+		// 0.2 s only a two-footed landing (TELEMARK_PREP_MIN), earlier
+		// costs 1-3 m (less lift)
+		pM->ubIsOn = 1;
+		pM->wNeedle = timePx(s_fLandT);
+		pM->wBestLo = timePx(F16(0.45));
+		pM->wBestHi = timePx(F16(0.25));
+		pM->wZoneLo = timePx(F16(0.8));
+		pM->wZoneHi = pM->wBestLo - 1;
+		return;
+	}
+	// balance: the vertical sprite gauge, angle of attack vs the optimum at
+	// 2.5 px per degree; nose up (mouse forward / up) = needle up, so the
+	// needle follows the hand. The HUD meter is off (MID text shows).
+	WORD wErr = jumperFlightAlpha(pJ) - JUMPER_ALPHA_OPT;
+	if(wErr > ANGLE_DEG(30)) wErr = ANGLE_DEG(30);
+	if(wErr < -ANGLE_DEG(30)) wErr = -ANGLE_DEG(30);
+	s_isGauge = 1;
+	s_wGaugePx = -(WORD)((wErr * 225) >> 10);
+}
+
+// Line 2 (when no debug / bot readout): what to do now, then how it went
+static void cueText(char *p) {
+	const tJumper *pJ = &s_sJumper;
+	*p = '\0';
+	if(s_ubSpeedMsg) {
+		p = textAppend(p, "GAME SPEED ");
+		p = textAppendUInt(p, g_uwGameSpeed);
+		textAppend(p, "  (F5 SLOWER  F6 FASTER)");
+		return;
+	}
+	switch(pJ->ePhase) {
+		case JP_GATE:
+			textAppend(p, "LEFT: GO   RIGHT: NEXT HILL");
+			break;
+		case JP_INRUN:
+			textAppend(p, pJ->eTakeoffBtns == TAKEOFF_NONE ?
+				"L+R WHEN THE NEEDLE HITS ORANGE" : "");
+			break;
+		case JP_FLIGHT:
+			if(pJ->uwLandPressTick) {
+				textAppend(p, pJ->isSplit ? "TELEMARK" : "TWO-FOOT");
+			}
+			else if(pJ->uwPhaseTick < 75 && pJ->uwPhaseTick > 4) {
+				// takeoff verdict for 1.5 s
+				if(pJ->eTakeoffBtns == TAKEOFF_NONE) {
+					textAppend(p, "NO TAKEOFF PUSH");
+				}
+				else if(pJ->fTakeoffQuality <= 0) {
+					textAppend(p, pJ->fTakeoffDist < 0 ? "TOO LATE: NO PUSH" : "TOO EARLY: NO PUSH");
+				}
+				else {
+					UWORD uwQ = (UWORD)(fix16_mul(pJ->fTakeoffQuality, F16(100)) >> 16);
+					p = textAppend(p, uwQ >= 95 ? "PERFECT TAKEOFF" :
+						(pJ->fTakeoffDist < 0 ? "LATE TAKEOFF (" : "EARLY TAKEOFF ("));
+					if(uwQ < 95) {
+						p = textAppendUInt(p, uwQ);
+						p = textAppend(p, ")");
+					}
+					if(pJ->eTakeoffBtns == TAKEOFF_ONE) {
+						textAppend(p, " ONE BUTTON");
+					}
+				}
+			}
+			else if(s_fLandT >= 0 && s_fLandT <= LAND_CUE_T) {
+				textAppend(p, "LAND IN ORANGE: L OR R TELEMARK - BOTH TWO-FOOT");
+			}
+			else {
+				textAppend(p, "BALANCE: MOUSE OR UP/DOWN - KEEP ORANGE");
+			}
+			break;
+		default:
+			break;
+	}
+}
+
+static UWORD strLen(const char *sz) {
+	UWORD uwLen = 0;
+	while(sz[uwLen]) {
+		++uwLen;
+	}
+	return uwLen;
+}
+
+static void buildHud(void) {
+	const tJumper *pJ = &s_sJumper;
+	char *p;
+	// left: speed or distance
+	p = s_pHud[HUD_FIELD_LEFT];
+	if(pJ->fDistance) {
+		p = textAppendFix1(p, pJ->fDistance, 0);
+		textAppend(p, " M");
+	}
+	else if(pJ->ePhase == JP_INRUN || pJ->ePhase == JP_FLIGHT) {
+		fix16_t fV = pJ->fSpeed;
+		if(pJ->ePhase != JP_INRUN) {
+			// |v| ~ max + 3/8 min (no fix16_sqrt in the HUD; ~1% error)
+			fix16_t fAx = pJ->fVx < 0 ? -pJ->fVx : pJ->fVx;
+			fix16_t fAy = pJ->fVy < 0 ? -pJ->fVy : pJ->fVy;
+			fV = fAx > fAy ? fAx + ((fAy * 3) >> 3) : fAy + ((fAx * 3) >> 3);
+		}
+		p = textAppendFix1(p, fix16_mul(fV, F16(3.6)), 0);
+		textAppend(p, " KM/H");
+	}
+	else {
+		p = textAppend(p, "K");
+		p = textAppendUInt(p, g_sHillInfo.fK >> 16);
+		p = textAppend(p, " HS");
+		textAppendUInt(p, g_sHillInfo.fHs >> 16);
+	}
+	textAppend(s_pHud[HUD_FIELD_MID], hintText());
+	textAppendFix1(s_pHud[HUD_FIELD_RIGHT], pJ->fWind, 1);
+
+	p = s_pHud[HUD_FIELD_DEBUG];
+	*p = '\0';
+	if(s_isDebug) {
+		// most useful first: the line is cut at the HUD width
+		p = textAppend(p, "FPS ");
+		p = textAppendFix1(p, fix16_from_int(s_uwFps10) / 10, 0);
+		p = textAppend(p, " R");
+		p = textAppendUInt(p, g_sRenderStats.uwLinesTotal);
+		for(UBYTE i = 0; i < 8; ++i) {
+			p = textAppend(p, i ? "/" : " Q");
+			p = textAppendUInt(p, g_pRenderProf[i]);
+		}
+		p = textAppend(p, " T");
+		p = textAppendUInt(p, s_uwLoopLines);
+		p = textAppend(p, " M");
+		p = textAppendUInt(p, s_ubExperiment);
+		p = textAppend(p, " MIN ");
+		p = textAppendFix1(p, fix16_from_int(s_uwFpsMin10 == 999 ? 0 : s_uwFpsMin10) / 10, 0);
+	}
+	else if(s_isBot) {
+		p = textAppend(p, "AUTO A");
+		p = textAppendFix1(p, fix16_from_int(jumperFlightAlpha(pJ)) * 360 / ANGLE_FULL, 1);
+		p = textAppend(p, " H");
+		p = textAppendFix1(p, jumperHeightAboveGround(pJ), 1);
+		p = textAppend(p, " Q");
+		p = textAppendFix1(p, pJ->fTakeoffQuality, 0);
+		p = textAppend(p, " D");
+		p = textAppendFix1(p, pJ->fTakeoffDist, 1);
+		p = textAppend(p, " B");
+		p = textAppendUInt(p, pJ->eTakeoffBtns);
+		p = textAppend(p, " S");
+		textAppendUInt(p, s_uwFrameSteps);
+	}
+	else {
+		cueText(p);
+	}
+}
+
+void gsJumpCreate(void) {
+	s_pView = viewCreate(0,
+		TAG_VIEW_COPLIST_MODE, VIEW_COPLIST_MODE_RAW,
+		TAG_VIEW_COPLIST_RAW_COUNT, COP_COUNT,
+		TAG_DONE
+	);
+	renderCreate(s_pView);
+	hudCreate(s_pView);
+	jumperGfxCreate(s_pView, renderGetVPort()->pPalette);
+	inputCreate();
+	randInit(&s_sRand, 2184 + timerGet(), 1911);
+	s_isBot = 0;
+	s_isDebug = 0; // F1: beam-line readout (costs ~30 lines when on)
+	s_uwJumpCount = 0;
+	for(UBYTE i = 0; i < HUD_FIELD_COUNT; ++i) {
+		s_pHud[i][0] = '\0';
+	}
+	startJump();
+
+	viewLoad(s_pView);
+	// display window exactly between the copper's colour 0 switches
+	// (game.h COP_EDGE_*): colour 0 turns sky 3 px in from the left and
+	// back to border ~5 px before the right edge, and wherever the sky
+	// reached a side those pixels showed as dark notches
+	// (write-only registers: the same values as ACE's viewLoad, x trimmed)
+	g_pCustom->diwstrt = (s_pView->ubPosY << 8) | (UBYTE)(s_pView->ubPosX + DIW_TRIM_L);
+	g_pCustom->diwstop = (((s_pView->ubPosY + s_pView->uwHeight) & 0xFF) << 8) |
+		(UBYTE)(s_pView->ubPosX + s_pView->uwWidth - 256 - DIW_TRIM_R);
+	// sprites in front of the playfield
+	g_pCustom->bplcon2 = 0x24;
+	s_uwLastTimer = timerGet();
+	s_uwLoopFrame = s_uwLastTimer;
+	systemUnuse();
+	// blitter-heavy: only once ACE owns the blitter (OS off)
+	jumperGfxPrewarm();
+	s_uwLoopFrame = timerGet();
+	s_uwSwapFrame = (UWORD)(timerGet() - 1); // no swap pending
+}
+
+void gsJumpLoop(void) {
+	UWORD uwLoopStart = getRayPos().bfPosY;
+	UWORD uwLoopStartFrame = timerGet();
+	if(keyUse(KEY_ESCAPE)) {
+		gameExit();
+		return;
+	}
+	// The HUD is single buffered: touch it only here, right after the
+	// previous loop's wait for the end of the HUD viewport (vertical blank)
+	ULONG uwT = beamNow();
+	for(UBYTE i = 0; i < HUD_FIELD_COUNT; ++i) {
+		hudSetText(i, s_pHud[i]);
+	}
+	hudSetWind(s_sJumper.fWind);
+	tHudMeter sMeter;
+	meterCompute(&sMeter);
+	hudSetMeter(&sMeter);
+	s_uwHudLines = beamSince(uwT);
+	if(s_isResults == 1) {
+		// draw the panel once on both pages, now, in vertical blank
+		resultsDraw(&s_sJumper, &s_sScore);
+		s_isResults = 2;
+	}
+
+	if(keyUse(KEY_F1)) {
+		s_isDebug = !s_isDebug;
+	}
+	if(keyUse(KEY_F2)) {
+		s_isBot = !s_isBot;
+	}
+	if(keyUse(KEY_F3)) {
+		s_isSlow = !s_isSlow;
+	}
+	// game speed (jumper.h GAME_SPEED_*): F5 slower, F6 faster, 10 % steps
+	if(keyUse(KEY_F5) && g_uwGameSpeed > GAME_SPEED_MIN) {
+		g_uwGameSpeed -= 10;
+		s_ubSpeedMsg = 50;
+		s_ubHudTick = 99;
+	}
+	if(keyUse(KEY_F6) && g_uwGameSpeed < GAME_SPEED_MAX) {
+		g_uwGameSpeed += 10;
+		s_ubSpeedMsg = 50;
+		s_ubHudTick = 99;
+	}
+	if(s_ubSpeedMsg && !--s_ubSpeedMsg) {
+		s_ubHudTick = 99;
+	}
+	if(keyUse(KEY_F4)) {
+		// experiment: 0 full scene locked 25 fps, 1 full uncapped,
+		// 2 ribbon + jumper + panorama, 3 ribbon + jumper (both uncapped)
+		s_ubExperiment = (s_ubExperiment + 1) & 3;
+		g_ubRenderBare = s_ubExperiment >= 2 ? s_ubExperiment - 1 : 0;
+		renderReset();
+		s_uwFpsMin10 = 999;
+		s_uwFpsLoops = 0;
+		s_uwFpsFrames = 0;
+	}
+
+	tJumpInput sIn;
+	inputPoll(&sIn);
+	if(s_isResults) {
+		if(inputAnyPressed(&sIn)) {
+			startJump();
+		}
+	}
+	else {
+		if(s_sJumper.ePhase == JP_GATE && (sIn.ubPressed & JUMP_BTN_R)) {
+			// right button at the gate: next hill
+			hillSelect((g_ubHill + 1) % g_ubHillCount);
+			startJump();
+			sIn.ubPressed = 0;
+		}
+		// Pipelined frame: the hill for the CURRENT state is drawn first; the
+		// physics to the next state runs on the CPU while the blitter fills
+		// it. The jumper sprite uses the snapshot taken with the camera, so
+		// hill and jumper always show the same moment.
+		cameraTrack();
+		s_sShown = s_sJumper;
+		renderSetShadow(
+			s_sShown.ePhase != JP_GATE, s_sShown.fX, s_sShown.fY, s_sShown.wSki,
+			s_sShown.isAirborne, s_sShown.isAirborne && s_sShown.ePhase == JP_FLIGHT &&
+				s_sShown.ubPose == POSE_FLIGHT
+		);
+		renderFrameBegin();
+
+		if(s_isBot) {
+			jumperBotInput(&s_sJumper, &s_sBot, &sIn);
+		}
+		// one physics step per frame since the previous loop ended - sampled
+		// at the same point every loop, so the step count never jitters
+		UWORD uwSteps = s_uwLoopSteps;
+		s_uwFrameSteps = uwSteps;
+		if(uwSteps > MAX_STEPS_PER_FRAME) {
+			uwSteps = MAX_STEPS_PER_FRAME;
+		}
+		if(s_isSlow) {
+			uwSteps = (++s_ubSlowTick & 3) ? 0 : 1; // look at the animation
+		}
+		// a button press in a loop without a physics step (F3 slow motion)
+		// waits for the next step instead of being lost
+		sIn.ubPressed |= s_ubPendingPress;
+		s_ubPendingPress = uwSteps ? 0 : sIn.ubPressed;
+		uwT = beamNow();
+		for(UWORD i = 0; i < uwSteps; ++i) {
+			if(!s_isBot) {
+				// smoothed balance: a share of the mouse pool every step;
+				// outside the flight the pool is dropped (no stored jerk)
+				if(s_sJumper.ePhase == JP_FLIGHT) {
+					sIn.wLean = inputLeanStep();
+				}
+				else {
+					inputLeanReset();
+					sIn.wLean = 0;
+				}
+			}
+			jumperStep(&s_sJumper, &sIn);
+			// button edges apply once per frame
+			sIn.ubPressed = 0;
+			sIn.wLean = 0;
+			if(s_isBot && i + 1 < uwSteps) {
+				jumperBotInput(&s_sJumper, &s_sBot, &sIn);
+			}
+		}
+		s_uwPhysLines = beamSince(uwT);
+		if(s_sJumper.ePhase == JP_STOPPED && ++s_uwStoppedTicks >= RESULTS_DELAY / 2) {
+			scoringCompute(&s_sJumper, randUw(&s_sRand), &s_sScore);
+			s_isResults = 1;
+		}
+
+		renderFrameEnd();
+		if(g_sRenderStats.uwLinesTotal > s_uwWorstLines) {
+			s_uwWorstLines = g_sRenderStats.uwLinesTotal;
+		}
+	}
+
+	// jumper sprites (also while the results panel shows - behind it)
+	const tJumper *pJ = s_isResults ? &s_sJumper : &s_sShown;
+	if(s_isResults) {
+		jumperGfxSetPanelClip(RESULTS_PANEL_X0, RESULTS_PANEL_X1, RESULTS_PANEL_Y1);
+	}
+	else {
+		jumperGfxSetPanelClip(0, 0, -1);
+	}
+	tJumperPose sPose;
+	// one halfway figure per pose change (each live render ~180 lines)
+	// pose blends in 4 steps (each new step = one live render ~180 lines)
+	// 8 blend frames per pose change (was 4: the landing looked choppy)
+	UBYTE ubBlend = pJ->ubPoseBlend >= 16 ? 16 : (pJ->ubPoseBlend & ~1);
+	jumperPoseBlend(
+		&g_pJumperPoses[pJ->ubPosePrev], &g_pJumperPoses[pJ->ubPose],
+		ubBlend, &sPose
+	);
+	// flight balance: the skis hold the flight path + optimal attack, the
+	// body leans over them by the attack error (up = nose too high)
+	WORD wSkiShown = pJ->wSki;
+	BYTE bLean = 0;
+	WORD wSkiPart = 0;
+	UBYTE isFlightSettled = pJ->ePhase == JP_FLIGHT && pJ->ubPose == POSE_FLIGHT && ubBlend >= 16;
+	if(isFlightSettled) {
+		WORD wErr = trigWrap(jumperFlightAlpha(pJ) - JUMPER_ALPHA_OPT);
+		WORD wQ = (wErr >= 0 ? wErr + LEAN_STEP / 2 : wErr - LEAN_STEP / 2) / LEAN_STEP;
+		bLean = (BYTE)(wQ > LEAN_LEVELS ? LEAN_LEVELS : (wQ < -LEAN_LEVELS ? -LEAN_LEVELS : wQ));
+		// the body shows the error up to +-LEAN_LEVELS steps (+-18 deg); the
+		// rest turns the skis (the physics allows +-28): the figure never
+		// freezes while the player keeps leaning
+		WORD wShownMax = LEAN_LEVELS * LEAN_STEP;
+		wSkiPart = wErr > wShownMax ? wErr - wShownMax :
+			(wErr < -wShownMax ? wErr + wShownMax : 0);
+		wSkiShown = pJ->wSki - wErr + wSkiPart;
+	}
+	uwT = beamNow();
+	// screen position + screen angle of the skis: project the binding and
+	// a point 1 m along the skis
+	WORD wSx = 0, wSy = 0, wTx = 0, wTy = 0;
+	UBYTE isVisible = cameraWorldToScreen(pJ->fX, pJ->fY, 0, &wSx, &wSy) &&
+		cameraWorldToScreen(
+			pJ->fX + trigCos(wSkiShown), pJ->fY + trigSin(wSkiShown), 0, &wTx, &wTy
+		);
+	WORD wScreenAngle = isVisible ?
+		trigAtan2(fix16_from_int(wSy - wTy), fix16_from_int(wTx - wSx)) : wSkiShown;
+	// Flight: the optimal position shows LEVEL with the horizon (user
+	// 2026-12-10) - a display-only tilt, eased in once the flight pose is
+	// settled and out again for the landing (physics and shadow untouched).
+	// FLIGHT_LEVEL_ANGLE: ski screen angle at which the flight figure's
+	// feet-to-head line is level (tools/proto_jumper.py).
+	{
+		WORD wTarget = isFlightSettled ?
+			trigWrap(FLIGHT_LEVEL_ANGLE + wSkiPart - wScreenAngle) : 0;
+		WORD wD = trigWrap(wTarget - s_wFlightTilt);
+		WORD wStep = wD / 4;
+		if(!wStep && wD) {
+			wStep = wD > 0 ? 1 : -1;
+		}
+		s_wFlightTilt = trigWrap(s_wFlightTilt + wStep);
+		wScreenAngle = trigWrap(wScreenAngle + s_wFlightTilt);
+	}
+	if(pJ->ePhase == JP_FALL && !pJ->isAirborne) {
+		// fallen on the snow: precomputed ragdoll (tools/make_falls.py)
+		// over the physics' sliding position, rotated with the slope
+		fix16_t fY0 = hillYAt(pJ->fX), fY1 = hillYAt(pJ->fX + F16(1));
+		WORD wSlope = trigAtan2(fY1 - fY0, F16(1));
+		if(!s_uwFallStart) {
+			s_uwFallStart = pJ->uwTick ? pJ->uwTick : 1;
+			WORD wRel = trigWrap(pJ->wSki - wSlope);
+			s_ubFallVariant = pJ->fImpact > F16(4.5) ? FALL_SLIDE :
+				(wRel < -ANGLE_DEG(6) ? FALL_FORWARD : (wRel > ANGLE_DEG(6) ? FALL_BACKWARD : FALL_SLIDE));
+		}
+		WORD wGx = 0, wGy = 0, wG2x = 0, wG2y = 0;
+		UBYTE isOn = cameraWorldToScreen(pJ->fX, fY0, 0, &wGx, &wGy) &&
+			cameraWorldToScreen(pJ->fX + F16(1), fY1, 0, &wG2x, &wG2y);
+		WORD wScreenSlope = isOn ?
+			trigAtan2(fix16_from_int(wGy - wG2y), fix16_from_int(wG2x - wGx)) : 0;
+		jumperGfxDrawFall(wGx, wGy, wScreenSlope, s_ubFallVariant,
+			(pJ->uwTick - s_uwFallStart) >> 1, isOn);
+	}
+	else {
+		jumperGfxDraw(
+			wSx, wSy, wScreenAngle, &sPose,
+			ubBlend >= 16 ? pJ->ubPose : JGFX_NO_CACHE,
+			pJ->isSplit ? (pJ->ubLandBtn == JUMP_BTN_L ? JGFX_SPLIT_LEFT : JGFX_SPLIT_RIGHT) : 0,
+			bLean, isVisible
+		);
+	}
+	jumperGfxSetGauge(s_isGauge, s_wGaugePx);
+	jumperGfxSetPlank(g_sPlank.isOn, g_sPlank.pX, g_sPlank.pY);
+	jumperGfxSetAdBoard(g_sAdSprite.isOn, g_sAdSprite.ubWord, g_sAdSprite.wX, g_sAdSprite.wY, g_sAdSprite.wH, g_sAdSprite.wSlope);
+	s_uwGfxLines = beamSince(uwT);
+	// fontDrawStr is slow: changing HUD texts are rebuilt 10x per second
+	if(++s_ubHudTick >= 3 || s_ubHudTick > 90) {
+		s_ubHudTick = 0;
+		ULONG uwB = beamNow();
+		buildHud();
+		for(UBYTE i = 0; i < HUD_FIELD_COUNT; ++i) {
+			if(strLen(s_pHud[i]) >= HUD_BFR_LEN - 16) {
+				s_pHud[i][HUD_BFR_LEN - 16] = '\0'; // never reached with the
+			}                                       // current texts
+		}
+		s_uwBuildLines = beamSince(uwB);
+	}
+	UWORD uwLoopEnd = getRayPos().bfPosY;
+	// beam lines incl. whole frames passed (the beam position alone wraps)
+	s_uwLoopLines = (UWORD)(timerGet() - uwLoopStartFrame) * 313 + uwLoopEnd - uwLoopStart;
+
+	ULONG uwV = beamNow();
+	// Triple buffering (render.c): the back copper list may only be written
+	// once the last swap happened (a vblank since copProcessBlocks). Then
+	// the frame is queued and the next one starts at once, in the third
+	// page - no wait for the vblank (it cost up to 230 beam lines a loop).
+	while((UWORD)timerGet() == s_uwSwapFrame) {
+		vPortWaitForEnd(hudGetVPort());
+	}
+	renderPresent();
+	viewProcessManagers(s_pView);
+	renderCopperUpdate();
+	copProcessBlocks();
+	s_uwSwapFrame = (UWORD)timerGet();
+	s_uwViewLines = beamSince(uwV);
+	// cap: loops start at least FRAMES_PER_LOOP frames apart (25 fps)
+	// bare-scene experiment (F4): uncapped, shows what the hill + jumper reach
+	UWORD uwMinFrames = s_ubExperiment ? 1 : FRAMES_PER_LOOP;
+	while((UWORD)(timerGet() - s_uwLoopFrame) < uwMinFrames) {
+		vPortWaitForEnd(hudGetVPort());
+	}
+	UWORD uwNow = timerGet();
+	s_uwLoopSteps = uwNow - s_uwLoopFrame;
+	s_uwLoopFrame = uwNow;
+	// fps over windows of >= 50 vblanks (PAL: 1 s), only while jumping
+	if(!s_isResults && s_sJumper.ePhase != JP_GATE) {
+		++s_uwFpsLoops;
+		s_uwFpsFrames += s_uwLoopSteps;
+		if(s_uwFpsFrames >= 50) {
+			s_uwFps10 = fixDivU16(s_uwFpsLoops * 500, s_uwFpsFrames);
+			if(s_uwFps10 < s_uwFpsMin10) {
+				s_uwFpsMin10 = s_uwFps10;
+			}
+			s_uwFpsLoops = 0;
+			s_uwFpsFrames = 0;
+		}
+	}
+}
+
+void gsJumpDestroy(void) {
+	systemUse();
+	inputDestroy();
+	jumperGfxDestroy();
+	hudDestroy();
+	renderDestroy();
+	viewDestroy(s_pView);
+}

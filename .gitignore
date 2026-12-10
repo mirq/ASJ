@@ -1,0 +1,4 @@
+game-build/
+build-*/
+dist/
+__pycache__/

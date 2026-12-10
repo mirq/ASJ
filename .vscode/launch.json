@@ -1,0 +1,18 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "ASJ - Amiga 500 (1 MB chip)",
+			"type": "amiga",
+			"request": "launch",
+			"config": "A500",
+			"program": "${workspaceFolder}/game-build/asj",
+			"kickstart": "/home/mirek/amiga/kick/kick13.rom",
+			"chipmem": "1m",
+			"slowmem": "0",
+			"fastmem": "0",
+			"emuargs": [],
+			"internalConsoleOptions": "openOnSessionStart"
+		}
+	]
+}

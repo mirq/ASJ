@@ -1,0 +1,13 @@
+#!/bin/sh
+# ASJ - build and run the host simulation (args go to host_sim, e.g.
+# --write-gates or -v 3). Run from anywhere.
+set -e
+cd "$(dirname "$0")/.."
+ACE=${ACE_DIR:-/home/mirek/ace/ACE}
+OUT=${TMPDIR:-/tmp}/asj_host_sim
+gcc -O2 -Wall -Wextra -DFIXMATH_NO_OVERFLOW -I game/src -I "$ACE/include" \
+	tools/host_sim.c game/src/jumper.c game/src/jumper_bot.c game/src/scoring.c \
+	game/src/hill.c game/src/hill_data.c game/src/hill_gates.c game/src/trig.c \
+	game/src/trig_data.c "$ACE/src/fixmath/fix16.c" "$ACE/src/fixmath/fix16_sqrt.c" \
+	-o "$OUT"
+"$OUT" "$@"
