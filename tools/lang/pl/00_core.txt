@@ -102,3 +102,6 @@ REC_DIST = Rekord
 REC_HOLDER = Rekordzista
 REC_YOU = Ty
 REC_NEW = Nowy rekord skoczni!
+TALK_TITLE = Wywiad
+TALK_LIVE = Na żywo
+EVT_HEADER = Wiadomości

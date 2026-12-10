@@ -22,4 +22,12 @@ const char *windGustName(UBYTE ubGusts);
 void windStrengthText(char *sz, UBYTE ubStrength);
 void windSetupApply(UBYTE ubDir, UBYTE ubStrength, UBYTE ubGusts, tJumpSetup *pSetup);
 
+// Interview / random event screens (screens_talk.c). The callback gets the
+// answer (interview 0 modest, 1 cocky, 2 absurd; event 1 yes / 0 no or 0
+// for info events) and may return a short effect line ("FANS +5") or 0.
+typedef const char *(*tTalkCb)(UBYTE ubAnswer);
+#define TALK_INTERVIEW_COUNT 36
+void talkInterview(UBYTE ubSit, const char *szName, const char *szVenue, tTalkCb cbAnswer);
+void talkEvent(UBYTE ubEvt, const char *szArg0, const char *szArg1, tTalkCb cbAnswer);
+
 #endif // _ASJ_SCREENS_H_

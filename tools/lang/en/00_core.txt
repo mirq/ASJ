@@ -104,3 +104,6 @@ REC_DIST = Record
 REC_HOLDER [w=90] = Holder
 REC_YOU [w=90] = You
 REC_NEW [w=120] = New hill record!
+TALK_TITLE [big,w=220] = Interview
+TALK_LIVE [w=40] = Live
+EVT_HEADER [big,w=300] = News

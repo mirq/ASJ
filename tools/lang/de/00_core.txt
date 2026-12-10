@@ -102,3 +102,6 @@ REC_DIST = Rekord
 REC_HOLDER = Halter
 REC_YOU = Du
 REC_NEW = Neuer Schanzenrekord!
+TALK_TITLE = Interview
+TALK_LIVE = Live
+EVT_HEADER = Nachrichten
