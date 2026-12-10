@@ -226,9 +226,9 @@ static void trValues(void) {
 	char *p = textAppend(s_szHill, pH->szName);
 	p = textAppend(p, " K");
 	textAppendUInt(p, pH->sInfo.fK >> 16);
-	textAppend(s_szWind, windDirName(g_sConfig.ubTrainWind));
+	textAppendMax(s_szWind, windDirName(g_sConfig.ubTrainWind), 23);
 	windStrengthText(s_szStrength, g_sConfig.ubTrainStrength);
-	textAppend(s_szGusts, windGustName(g_sConfig.ubTrainGusts));
+	textAppendMax(s_szGusts, windGustName(g_sConfig.ubTrainGusts), 23);
 	p = s_szGate;
 	if(s_bGateOffs > 0) {
 		*p++ = '+';

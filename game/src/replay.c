@@ -219,7 +219,7 @@ static UBYTE decode(tReplay *pR, const UBYTE *pBuf, ULONG ulSize, UBYTE isSteps)
 	UWORD uwSteps = binGetU16(&p);
 	UWORD uwRuns = binGetU16(&p);
 	pR->isOverflow = 0;
-	if(uwSteps > REPLAY_MAX_STEPS || (ULONG)(p - pBuf) + (ULONG)uwRuns * 4 + 4 != ulSize) {
+	if(!uwSteps || uwSteps > REPLAY_MAX_STEPS || (ULONG)(p - pBuf) + (ULONG)uwRuns * 4 + 4 != ulSize) {
 		return 0;
 	}
 	// a checksum only proves the file is intact, not that it is sane:

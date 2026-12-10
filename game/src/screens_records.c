@@ -24,7 +24,7 @@ static void enter(void) {
 		if(pR->fDistance) {
 			p = textAppendFix1(sz, pR->fDistance, 0);
 			p = textAppend(p, " ");
-			textAppend(p, S(STR_UNIT_M));
+			textAppendMax(p, S(STR_UNIT_M), 40);
 			uiTextR(200, wY, sz, UIC_ACCENT);
 			uiText(210, wY, pR->szName[0] ? pR->szName : "-", UIC_WHITE);
 		}

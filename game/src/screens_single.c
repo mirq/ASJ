@@ -401,7 +401,7 @@ static void startStage(void) {
 		langFormat(s_szTitle, sizeof(s_szTitle), STR_SC_STAGE, szA, szB, 0, 0);
 	}
 	else {
-		textAppend(s_szTitle, S(s_isTeam ? STR_MENU_TEAM : STR_MENU_SINGLE));
+		textAppendMax(s_szTitle, S(s_isTeam ? STR_MENU_TEAM : STR_MENU_SINGLE), 40);
 	}
 	textAppend(s_szSub, g_pHills[ubHill].szName);
 	tCompRun sRun = {
@@ -486,9 +486,9 @@ static const char *hillText(UBYTE ubSlot) {
 static void setupBuild(void) {
 	uiClear();
 	uiTitle(S(s_isTeam ? STR_MENU_TEAM : STR_MENU_SINGLE));
-	textAppend(s_szWindTxt, windDirName(s_ubWindDir));
+	textAppendMax(s_szWindTxt, windDirName(s_ubWindDir), 23);
 	windStrengthText(s_szStrTxt, s_ubWindStrength);
-	textAppend(s_szGustTxt, windGustName(s_ubWindGusts));
+	textAppendMax(s_szGustTxt, windGustName(s_ubWindGusts), 23);
 	textAppendUInt(s_szGroup, s_ubTeamGroup + 1);
 	textAppendUInt(s_szTeams, 8 + s_ubTeams * 2);
 	static const tStrId pFormat[3] = {STR_SC_FMT_QUALI, STR_SC_FMT_2, STR_SC_FMT_1};

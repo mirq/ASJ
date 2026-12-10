@@ -88,6 +88,7 @@ static UBYTE careerSaveNow(void) {
 }
 
 static UBYTE s_isSaveFailMsg;
+static UBYTE s_isSaveRetry;   // hub exit: the next failed save leaves anyway
 
 // Autosave between the events: a failure is shown once (write protected
 // floppy) instead of silently losing progress
@@ -178,7 +179,7 @@ static void profileEnter(void) {
 	statBar(20, 142, S(STR_CAR_MORALE), pP->ubMorale, UIC_GREEN);
 	statBar(20, 154, S(STR_CAR_TRUST), pP->ubCoachTrust, UIC_GREEN);
 	statBar(20, 166, S(STR_CAR_SPONSOR_MOOD), pP->ubSponsorMood, UIC_GREEN);
-	char *p = textAppend(sz, S(STR_CAR_MONEY));
+	char *p = textAppendMax(sz, S(STR_CAR_MONEY), 40);
 	p = textAppend(p, " ");
 	appendMoney(p, pP->lMoney);
 	uiText(20, 182, sz, UIC_TEXT);
@@ -196,7 +197,7 @@ static void profileEnter(void) {
 		uiText(182 + m * 40, 196, szA, UIC_WHITE);
 	}
 	// personal bests
-	p = textAppend(sz, S(STR_CAR_PB));
+	p = textAppendMax(sz, S(STR_CAR_PB), 40);
 	for(UBYTE k = 0; k < 3; ++k) {
 		p = textAppend(p, "  ");
 		p = textAppendFix1(p, fix16_from_int(pP->pBest[k]) / 10, 0);
@@ -452,7 +453,7 @@ static void shopEnter(void) {
 	const tPlayer *pP = &s_sCareer.sP;
 	uiClear();
 	uiTitle(S(STR_CAR_EQUIPMENT));
-	char *p = textAppend(s_szMoney, S(STR_CAR_MONEY));
+	char *p = textAppendMax(s_szMoney, S(STR_CAR_MONEY), 40);
 	p = textAppend(p, " ");
 	appendMoney(p, pP->lMoney);
 	uiTextC(UI_W / 2, 32, s_szMoney, UIC_TEXT, 0);
@@ -563,7 +564,7 @@ static void resultsEnter(void) {
 		wY += 12;
 	}
 	if(pR->lPrize || pR->lSponsor) {
-		char *p = textAppend(sz, S(STR_CAR_RES_PRIZE));
+		char *p = textAppendMax(sz, S(STR_CAR_RES_PRIZE), 40);
 		p = textAppend(p, " ");
 		appendMoney(p, pR->lPrize + pR->lSponsor);
 		uiTextC(UI_W / 2, wY, sz, UIC_GREEN, 0);
@@ -722,11 +723,11 @@ static void retireEnter(void) {
 		langFormat(sz, sizeof(sz), STR_CAR_RETIRE_BEST, szA, tierName(sS.ubBestTier), 0, 0);
 		uiTextC(UI_W / 2, 104, sz, UIC_TEXT, 0);
 	}
-	char *p = textAppend(sz, S(STR_CAR_MONEY));
+	char *p = textAppendMax(sz, S(STR_CAR_MONEY), 40);
 	p = textAppend(p, " ");
 	appendMoney(p, sS.lMoney);
 	uiTextC(UI_W / 2, 118, sz, UIC_GREEN, 0);
-	p = textAppend(sz, S(STR_CAR_PB));
+	p = textAppendMax(sz, S(STR_CAR_PB), 40);
 	for(UBYTE k = 0; k < 3; ++k) {
 		p = textAppend(p, "  ");
 		p = textAppendFix1(p, fix16_from_int(sS.pBest[k]) / 10, 0);
@@ -779,7 +780,7 @@ static const char *onAnswer(UBYTE ubAnswer) {
 		if(p != s_szEffect) {
 			p = textAppend(p, "  ");
 		}
-		p = textAppend(p, S(pV[i].e));
+		p = textAppendMax(p, S(pV[i].e), 40);
 		*p++ = ' ';
 		BYTE b = pV[i].b;
 		*p++ = b > 0 ? '+' : '-';
@@ -884,7 +885,7 @@ static void hubEnter(void) {
 		else if(s_sEv.isHome) {
 			uiTextR(UI_W - 14, 68, S(STR_CAR_HOME), UIC_YELLOW);
 		}
-		textAppend(s_szVenue, s_sEv.szVenue);
+		textAppendMax(s_szVenue, s_sEv.szVenue, 31);
 	}
 	uiListInit(&s_sList, 60, 92, 200, 8);
 	if(isEvent) {
@@ -917,10 +918,14 @@ static void hubLoop(void) {
 	tUiEv e = uiListInput(&s_sList, uiPoll());
 	s_ubHubSel = s_sList.ubSel;
 	if(e == UI_BACK) {
-		if(careerSaveNow()) {
+		// a second failed attempt leaves anyway (write-protected disk):
+		// the player has seen the warning once
+		if(careerSaveNow() || s_isSaveRetry) {
+			s_isSaveRetry = 0;
 			screenPop();
 		}
 		else {
+			s_isSaveRetry = 1;
 			menuMessage(S(STR_MENU_CAREER), S(STR_SAVE_FAILED));
 		}
 		return;
@@ -937,11 +942,13 @@ static void hubLoop(void) {
 		case HUB_PROFILE: screenPush(&s_sScreenProfile); break;
 		case HUB_CALENDAR: screenPush(&s_sScreenCal); break;
 		case HUB_SAVE_QUIT:
-			if(!careerSaveNow()) {
-				menuMessage(S(STR_MENU_CAREER), S(STR_SAVE_FAILED));
+			if(careerSaveNow() || s_isSaveRetry) {
+				s_isSaveRetry = 0;
+				screenPop();
 			}
 			else {
-				screenPop();
+				s_isSaveRetry = 1;
+				menuMessage(S(STR_MENU_CAREER), S(STR_SAVE_FAILED));
 			}
 			break;
 		case HUB_SEASON_END:
@@ -1039,7 +1046,7 @@ static void onCompDone(void) {
 
 static void startEvent(UBYTE isSimulate) {
 	careerEventInfo(&s_sCareer, &s_sEv);
-	textAppend(s_szVenue, s_sEv.szVenue);
+	textAppendMax(s_szVenue, s_sEv.szVenue, 31);
 	if(isSimulate) {
 		careerSimulateEvent(&s_sCareer, 0, &s_sRes);
 		s_ubPostStep = POST_RESULTS;
@@ -1171,6 +1178,10 @@ static void startLoop(void) {
 			autoSave();
 			s_ubPostStep = POST_NONE;
 			screenReplace(&s_sScreenHub);
+			if(s_isSaveFailMsg) {
+				s_isSaveFailMsg = 0;
+				menuMessage(S(STR_MENU_CAREER), S(STR_SAVE_FAILED));
+			}
 			break;
 		case CS_BACK:
 			screenPop();

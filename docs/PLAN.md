@@ -193,4 +193,10 @@ taken during the session. Open follow-ups are listed at the end.
   all fixed in 3813a20 (see its message). Stock A500 (chip only): crash
   on the first jump fixed with a low-memory mode (ai-agent-instructions
   0h); the jump now runs there with HUD, snow, start light.
-
+- 2026-12-10: re-review of the fixes (glm53-plan-reviewer; the OpenAI and
+  Venice routes were out of quota / credits): every earlier finding
+  confirmed fixed, no new blocker / major. Minor follow-ups done: the hub
+  can be left after a second failed save, a failed first save of a new
+  career is shown, zero-step replays rejected, remaining table-string
+  copies bounded. Open: slow (trapdoor) RAM counts as fast for the
+  low-memory test; every save reads the file back (double floppy I/O).

@@ -50,8 +50,8 @@ void resultsDraw(const tJumper *pJ, const tJumpScore *pScore, UBYTE isFreePlay) 
 	textAppendFix1(szA, pJ->fDistance, 0);
 	langFormat(szDist, sizeof(szDist), STR_RES_DISTANCE, szA, 0, 0, 0);
 
-	textAppend(szLand, pJ->eLand == LAND_TELEMARK ? S(STR_RES_TELEMARK) :
-		pJ->eLand == LAND_TWO_FOOT ? S(STR_RES_TWOFOOT) : S(STR_RES_FALL));
+	textAppendMax(szLand, pJ->eLand == LAND_TELEMARK ? S(STR_RES_TELEMARK) :
+		pJ->eLand == LAND_TWO_FOOT ? S(STR_RES_TWOFOOT) : S(STR_RES_FALL), 60);
 
 	p = szJudges;
 	for(UBYTE i = 0; i < JUDGE_COUNT; ++i) {
@@ -77,7 +77,7 @@ void resultsDraw(const tJumper *pJ, const tJumpScore *pScore, UBYTE isFreePlay) 
 	textAppendFix1(szA, pJ->fTakeoffSpeed, 0);
 	textAppendFix1(szB, pJ->fWind, 1);
 	langFormat(szInfo, sizeof(szInfo), STR_RES_INFO, szA, szB, 0, 0);
-	textAppend(szClick, S(isFreePlay ? STR_RES_NEXT : STR_RES_CONTINUE));
+	textAppendMax(szClick, S(isFreePlay ? STR_RES_NEXT : STR_RES_CONTINUE), 40);
 	char szComp[96];
 	szComp[0] = '\0';
 	if(pScore->fWindPts || pScore->fGatePts) {

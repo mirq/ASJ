@@ -39,7 +39,7 @@ static void rowText(char *sz, const tReplay *pR, const char *szFile) {
 	p = textAppend(p, "  ");
 	p = textAppendFix1(p, pR->fDistance, 0);
 	p = textAppend(p, " ");
-	p = textAppend(p, S(STR_UNIT_M));
+	p = textAppendMax(p, S(STR_UNIT_M), 40);
 	if(pR->szName[0]) {
 		// "R001 " 5 + hill <= 15 + 2 + "123.5 M" 8 + 2 + name <= 12 + NUL < ROW_LEN
 		p = textAppend(p, "  ");
