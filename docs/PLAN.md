@@ -52,94 +52,103 @@ Status legend: `[ ]` open, `[~]` in progress, `[x]` done (verified as noted).
 
 ## Phases
 
+All phases implemented (2026-12-10). Evidence per item: the commit log,
+the host tests (`tools/host_sim.sh`, `host_comp.sh`, `host_career.sh`,
+`host_replay.sh`, `python3 tools/ribbon_check.py`) and FS-UAE screenshots
+taken during the session. Open follow-ups are listed at the end.
+
 ### Phase 0 - foundation
 - [x] `binio.h`: big-endian put/get helpers + host test
-- [x] `tJumperMods` in `jumper.h` (inrun speed, push, lift, drag,
-      instability, landing tolerance); neutral = identical host_sim output
-- [x] gust RNG moved from a static into `tJumper` (several jumpers can be
-      simulated side by side - rivals, replays)
-- [x] `tJumpSetup` / `tJumpOutcome` (`jump_setup.h`); `jump.c` reads its hill, wind, gate, mods,
-      assists, kit colours from the setup and fills the outcome
-- [ ] second view (menu) + state switching without destroying the jump view
-- [x] `ai-agent-instructions.md` updated (section 0f)
+- [x] `tJumperMods` (inrun friction, push, lift, drag, instability,
+      landing tolerance); neutral = identical host_sim output
+- [x] gust RNG per `tJumper` (rivals, replays)
+- [x] `tJumpSetup` / `tJumpOutcome` (`jump_setup.h`)
+- [x] menu state + jump state pushed over it; the jump view, jumper cache
+      etc. are created on the first push and kept (`jumpShutdown` at exit)
+- [x] `ai-agent-instructions.md` (sections 0f, 0g, 0h)
 
 ### Phase 1 - menus and languages
-- [ ] menu framework: list / table / dialog widgets, mouse + joystick + keys
-- [ ] dark palette (navy 0x112 background, ice-blue text, orange accent,
-      slate inactive)
-- [ ] `tools/make_font.py`: 4x6 font + larger title font with
-      ą ć ę ł ń ó ś ź ż ä ö ü ß (and upper case)
-- [ ] `tools/lang/{pl,en,de}.txt` + `tools/make_lang.py` (key check, glyph
-      check, pixel width check) -> `data/lang_xx.dat`; `lang.c` loads one
-- [ ] main menu: Career, Single competition, Team competition, Training,
-      Replay studio, Options, Records
+- [x] `ui.c`: menu view (320x256, copper gradient), lists, panels, flags,
+      input (keys / joystick / mouse, auto-repeat), name editor
+- [x] dark palette (navy, ice-blue text, orange accent, slate)
+- [x] `tools/make_font.py`: 9-row font with all Latin-2 capitals
+      (PL/DE/CZ/SK/SI...) + missing punctuation, 2x title font
+- [x] `tools/lang/<lang>/*.txt` + `tools/make_lang.py` (keys, glyphs,
+      pixel widths, wrapped texts) -> `data/lang_xx.dat`; `lang.c`
+- [x] language picker at first start, main menu, options (language,
+      game speed, sound volume, controls help), `asj.cfg`
 
 ### Phase 2 - dynamic wind, assists
-- [ ] `wind.c`: wind(seed, time, x) - base per venue/day, slow drift,
-      gusts, 5 sectors along the hill, cross-wind component
-- [ ] wind changes while at the gate; start light, ~10 s to go
-- [ ] wind + gate compensation points (coefficients from host_sim)
-- [ ] snowflakes drifting with the wind (free sprite channel 5)
-- [ ] assist flags: takeoff bar, landing bar, balance gauge, cue texts -
-      off in competitions, switchable in training
-- [ ] host_sim extended; gates re-tuned (`--write-gates`); fps re-measured
+- [x] `wind.c`: deterministic drift + gusts + 5 sectors + cross wind
+- [x] wind adjustable: direction, strength 0..4 m/s, gusts (user request)
+- [x] wind moves while waiting at the gate; start light + 10 s (DSQ)
+- [x] wind + gate compensation, coefficients measured by
+      `host_sim --write-gates` (`g_pHillWindPts`, `g_pHillGatePts`)
+- [x] snowfall: sprite 5, 24 flakes in one DMA chain, drift with speed +
+      wind, no blitter cost (25 fps unchanged)
+- [x] indicators (takeoff / landing bars, balance gauge, help texts) off
+      in competitions, switchable in training
+- [x] host_sim: wind checks, gates re-tuned, F1 fps 23-25 in flight
 
 ### Phase 3 - sound
-- [ ] ptplayer at boot; looped-sample test (stop-channel bug, see ace-dev)
-- [ ] `tools/make_sfx.py`: wind loop, ski hiss loop, start beep, takeoff,
-      landing thud, fall, crowd cheer (by distance), gasp, judges ding,
-      menu tick / confirm, jingles (title, win, podium); <= 80 KB chip
-- [ ] `sfx.c` hooks in jump + menus; frame time re-measured
+- [x] ptplayer at boot; loops started once, silenced by volume (no stop)
+- [x] `tools/make_sfx.py`: 18 samples, 159 KB (budget raised to 160 KB)
+- [x] hooks: menu ticks, start light, takeoff, landings, fall, crowd by
+      distance, judges, jingles, wind / ski loops by speed; audio checked
+      on the emulator's own PipeWire stream
 
 ### Phase 4 - rivals and single competition
-- [x] `tools/data/roster.txt` (real names, nation, skill, birth year, tier; 119 jumpers / 24 nations, draft from memory - the user corrects it; `tools/make_data.py` -> roster_data.c; also name pools for rookies)
-- [x] `tools/make_ai_model.c`: distance + takeoff speed per hill x skill x wind
-      from the real physics + bot -> `ai_model_data.c` (style / noise in `ai_model.c`)
-- [~] competition rules: qualification, round 1 (50), final (30, reverse
-      order) done in `comp.c` (logic); results ticker and skip / watch the
-      best in 3D = UI, open
-- [~] single competition on one hill or a tour of several (`comp.c` + `tourAdd`; logic done, UI open)
+- [x] roster (119 real jumpers, 24 nations; draft from memory - correct
+      `tools/data/roster.txt`, run `tools/make_data.py`)
+- [x] AI model from the real physics (`tools/make_ai_model.sh`)
+- [x] rules: qualification, round 1 (50), final (30, reverse order),
+      flying championships 4 rounds, jury gate, DSQ
+- [x] runner (`screens_comp.c`): ticker, skip ahead, watch the next rival
+      or the last 3/5/10 of the final round in 3D
+- [x] single competition on 1..4 hills (tour standings)
 
 ### Phase 5 - team competition, training
-- [~] team event: 4 per nation, 8 nations to the final round (`comp.c`
-      COMP_TEAM; logic done, UI open)
-- [ ] training mode: any hill / gate / wind preset, all indicators
-      switchable, instant retry
+- [x] team event: 8-12 nations x 4, groups, best 8 to round 2, player's
+      group selectable
+- [x] training: any hill / gate / wind, indicators switchable, retry
 
 ### Phase 6 - replays
-- [ ] `replay.c`: setup header + per-step inputs, format version, final
-      distance as check
-- [ ] playback: pause, frame step, slow motion, restart, telemetry overlay
-- [ ] replay studio: list, save / delete, auto-offer PB / hill record / win
-- [ ] host test: a recorded replay reproduces the distance exactly
+- [x] `replay.c`: setup + per-step inputs + game speed, RLE, checksum
+- [x] playback: P pause, arrow step, R restart, F3 slow, telemetry
+- [x] studio: watch / save the last jump, list, watch, delete
+- [x] host test: bit-exact on all hills (`tools/host_replay.sh`)
 
 ### Phase 7 - career core
-- [x] calendar (Continental Cup, World Cup, tour, championship per cycle) - `calendar.c` (logic)
-- [x] tiers: Continental Cup start (age 17) -> call-up -> World Cup;
-      relegation on bad form - `career.c` (logic)
-- [x] national team selection (4 best by form) for team events and
-      championships - `career.c` (logic)
-- [x] simulate-event option (`careerSimulateEvent`; UI option open)
-- [~] save / load: `save.c` (3706 bytes, version + checksum + seq counter) done;
-      the two alternating files = UI / fileio, open
-- [x] `tools/host_career.c`: 16 seasons x 1020 runs, sanity checks,
-      save round trip, determinism - ALL OK
+- [x] calendar with the championship cycle (WCH odd, SFWC even,
+      Olympics every 4th season), Four Hills Tour, team events
+- [x] CC start at 17 -> call-up letter -> World Cup; relegation letter
+- [x] national team selection; "not selected" events can be watched
+- [x] simulate-event option
+- [x] save / load: two alternating files (`career0/1.sav`), newest valid
+- [x] `tools/host_career.sh`: 1020 careers, invariants, save round trip
 
 ### Phase 8 - career depth
-- [x] stats: takeoff, flight, landing, nerves, fitness, form; training
-      sessions, fatigue, age curve (logic; screens open)
-- [x] equipment: skis, suit, bindings, wax per snow temperature; suit
-      check risk (DSQ) (logic; shop screen open)
-- [x] money, sponsors, fans, coach trust (logic)
-- [x] random events: 18 events in `events.c` (logic; texts / screens open)
-- [~] post-jump interviews: 36 situations x 3 answers, effects on morale /
-      fans / sponsor / coach done in `interview.c` (logic); the texts in
-      3 languages are written by another agent, open
+- [x] stats, training sessions, fatigue, age curve, practice jumps
+- [x] equipment shop, wax per snow temperature, aggressive suit (DSQ)
+- [x] money, sponsors, fans, coach trust, morale
+- [x] 18 random events with choices (texts in 3 languages)
+- [x] post-jump TV interviews: 36 situations x 3 answers + reactions,
+      effects shown; also after wins / podiums / falls / records in
+      single and team competitions
 
 ### Phase 9 - polish
-- [ ] title screen, records, medal cabinet, retirement summary
-- [ ] flags, calendar and standings screens
-- [ ] ADF / LHA packaging, size check, floppy boot test
+- [x] title (mountain backdrop, jingle), hill records (`records.dat`),
+      medals / trophies in profile, season summary, retirement summary
+- [x] flags, calendar and standings screens
+- [x] `tools/dist.sh`: dist folder, LHA, ZIP, bootable ADF (size check);
+      ADF boot tested in FS-UAE (`tools/a500-adf.fs-uae`)
+
+### Follow-ups (not blocking)
+- [ ] user: correct the roster (names, skills, birth years) and Polish
+      text where it sounds off
+- [ ] menu .mod (user supplies it): ptplayer music + loops share channels
+- [ ] balance pass from real play (host_career numbers in 0g)
+- [ ] stock 68000 / 1 MB: plays, but the jump runs at 6-9 fps
 
 ## Risks
 
@@ -171,3 +180,10 @@ Status legend: `[ ]` open, `[~]` in progress, `[x]` done (verified as noted).
   `docs/career_api.md`. host_comp and host_career (1020 careers) ALL OK.
   Next: UI screens for all of it (menus, event flow, shop, standings),
   interview / event texts, two-file save handling in fileio.
+- 2026-12-10: UI for everything (lead): menu framework, fonts, three
+  languages, dynamic wind (strength adjustable), start light, snow,
+  sound, replays + studio, records, runner, single / team / tour,
+  career screens, interviews / events, dist + ADF. Interview / event texts
+  and the sound generator by agents. All host tests ALL OK; flows checked
+  in FS-UAE (training, single, team, career event -> interview, replay,
+  ADF boot).

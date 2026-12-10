@@ -470,6 +470,48 @@ screen-grab it; use the Xephyr test instance.
   level, +3.3 aggressive suit), not measured; the roster is a draft from
   memory (2024/25 field, the user corrects it).
 
+
+## 0h. Menus, languages, sound, replays (2026-12-10)
+
+- **States**: STATE_MENU is the base state (ui.c view, screen stack in
+  menu.c); STATE_JUMP is PUSHED over it (`menuRunJump`) and pops back on
+  ESC or, outside free play, on the click after the results. The jump's
+  first push creates view / render / jumper cache (systemUse around the
+  file loads, prewarm with the OS off); later pushes only `viewLoad` it.
+  `jumpShutdown()` frees it in genericDestroy. The menu view has no
+  sprite pointers: `uiLoad` turns sprite DMA off, the jump turns it on.
+- **The menu fills `g_sJumpSetup` before every push.** gsJumpCreate used
+  to overwrite it with free-play defaults on the first push (the first
+  competition jump ran as free play).
+- **Fonts** (tools/make_font.py): 9 rows, caps in rows 3..7, accents in
+  rows 0..1, ogonek / cedilla in row 8; codes are Latin-2, only capitals
+  0xA1..0xDE (font_conv's char count is a byte: keep codes < 253).
+  ACE fontGlyphWidth reads pCharOffsets[c + 1]: textSanitize replaces
+  any code >= ubChars - 1 or without a glyph (zero-width blit).
+- **Languages**: tools/lang/<en|pl|de>/*.txt, English is the master;
+  `make_lang.py` checks keys, glyphs and pixel widths (options w=, big,
+  wrap, max=, arg=) and writes game/src/lang_keys.h + game/res/lang/*.dat
+  (copied to data/ by CMake configure_file). Interview keys are
+  contiguous: STR_INT_WIN_Q + situation * 7 + part (screens_talk.c).
+- **HUD with the 9-row font**: fields moved up 3 px; the meter clear
+  covers rows 0..10 (it overlaps the text cell).
+- **Sound**: sfx.c - one-shots alternate channels 0/1, wind loop ch 2,
+  ski loop ch 3, started once, silenced by writing AUDxVOL (never
+  ptplayerSfxStopOnChannel). The emulator's audio can be checked with
+  `parec --monitor-stream=<sink input of OUR fs-uae pid>`.
+- **Snow**: sprite 5 as a DMA chain (POS/CTL + 2 rows per flake, fixed
+  9-row slots so the chain stays sorted by y). Colour 1 of sprites 4/5
+  (0x89A) vanished in the sky - flakes use colour 3 (white).
+- **Replays**: the jump records the exact input given to jumperStep each
+  step (after the start-light filter) plus the game speed; playback sets
+  g_uwGameSpeed per step. Judge notes use the jump's random generator,
+  so style can differ in playback; the distance must match (host test).
+- **Emulator test tips**: the first key after boot is often lost (send a
+  harmless key such as F9 first). `emu.sh grab` silently returns an old
+  screenshot if FS-UAE did not take one; the opencode read tool caches by
+  path, so write each composite to a NEW file name. Another FS-UAE
+  instance (not ours) may run on the desktop - only stop ours.
+
 ## 0a. Experiment: hill + jumper only (2026-12-09)
 
 F4 (debug, cycles; F1 shows `M<n> FPS x MIN y`, fps measured over 50-vblank
