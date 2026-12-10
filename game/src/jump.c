@@ -24,6 +24,7 @@
 #include "sfx.h"
 #include "replay.h"
 #include "fileio.h"
+#include "records.h"
 #include <ace/utils/custom.h>
 
 #define MAX_STEPS_PER_FRAME 3
@@ -43,6 +44,7 @@ static UBYTE s_isPaused;      // replay: P
 static UBYTE s_ubStepOnce;    // replay paused: right arrow = one step
 static UBYTE s_ubSavedMsg;    // loops showing "saved" / "failed"
 static UBYTE s_isSaveOk;
+static UBYTE s_isRecord;      // this jump set a hill record
 static UBYTE s_isSetupReady;
 static UBYTE s_isCreated;     // heavy resources exist (first push)
 // Start light (competitions): red, then green with START_TIME to go
@@ -113,6 +115,7 @@ static void startJump(void) {
 	s_sJumper.sMods = pSet->sMods;
 	s_ubLight = pSet->isTraining ? LIGHT_OFF : LIGHT_RED;
 	s_uwReplayStep = 0;
+	s_isRecord = 0;
 	s_isPaused = 0;
 	s_ubSavedMsg = 0;
 	if(pSet->eControl != JUMP_CONTROL_REPLAY) {
@@ -482,6 +485,10 @@ static void buildHud(void) {
 		textAppendFix1(p, fix16_from_int(pJ->uwTick) / 50, 0);
 	}
 	else if(s_isResults) {
+		if(s_isRecord) {
+			p = textAppend(p, S(STR_REC_NEW));
+			p = textAppend(p, "   ");
+		}
 		textAppend(p, S(STR_RES_SAVE_HINT));
 	}
 	else if(s_isBot) {
@@ -761,7 +768,20 @@ void gsJumpLoop(void) {
 			sfxPlay(SFX_DING);
 			if(g_sJumpSetup.eControl != JUMP_CONTROL_REPLAY) {
 				replayFinish(&g_sReplayRec, &s_sJumper, s_sScore.fTotal);
+				// hill record: landed jumps of the player (not bots / replays)
+				if(
+					g_sJumpSetup.eControl == JUMP_CONTROL_PLAYER && !s_isBot &&
+					s_sJumper.eLand != LAND_FALL &&
+					recordsCheck(g_ubHill, s_sJumper.fDistance,
+						g_sJumpSetup.szName[0] ? g_sJumpSetup.szName : S(STR_REC_YOU),
+						g_sJumpSetup.ubRecordMode)
+				) {
+					s_isRecord = 1;
+					recordsSave();
+					sfxPlay(SFX_CHEER_BIG);
+				}
 			}
+			g_sJumpOutcome.isHillRecord = s_isRecord;
 			s_isResults = 1;
 			tJumpOutcome *pOut = &g_sJumpOutcome;
 			pOut->fDistance = s_sJumper.fDistance;

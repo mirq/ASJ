@@ -39,12 +39,14 @@ typedef struct tJumpSetup {
 	UWORD pKit[3];          // sprite colours: gear (skis, arms), torso, legs + head
 	char szName[JUMP_NAME_LEN]; // shown on the HUD (empty = hill name)
 	char szInfo[JUMP_NAME_LEN]; // HUD line 2 at the gate (e.g. "TO BEAT 245.3")
+	UBYTE ubRecordMode;     // records.h RECORD_MODE_* for a hill record
 } tJumpSetup;
 
 typedef struct tJumpOutcome {
 	UBYTE isDone;           // set once the results panel is up
 	UBYTE isAborted;        // left with ESC before the end
 	UBYTE isDsq;            // did not start within the time (start light)
+	UBYTE isHillRecord;
 	fix16_t fDistance;
 	tLandType eLand;
 	fix16_t fWind;

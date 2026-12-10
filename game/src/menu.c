@@ -9,6 +9,7 @@
 #include "cfg.h"
 #include "sfx.h"
 #include "jumper.h"
+#include "records.h"
 
 #define SCREEN_STACK 12
 
@@ -95,6 +96,7 @@ void gsMenuCreate(void) {
 	}
 	uiLoad();
 	systemUnuse();
+	recordsLoad();
 	s_ubDepth = 0;
 	s_isMessage = 0;
 	screenPush(&g_sScreenMain);

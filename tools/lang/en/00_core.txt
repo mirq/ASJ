@@ -98,3 +98,9 @@ RPL_PLAY = Watch
 RPL_DELETE = Delete
 RPL_BROKEN = This replay file is damaged or from another version.
 RPL_KEYS = While watching: P pause, right arrow step, R restart, F3 slow
+REC_TITLE [big,w=300] = Hill records
+REC_HILL = Hill
+REC_DIST = Record
+REC_HOLDER [w=90] = Holder
+REC_YOU [w=90] = You
+REC_NEW [w=120] = New hill record!

@@ -26,4 +26,5 @@ void jumpSetupDefault(tJumpSetup *pSetup) {
 	}
 	pSetup->szName[0] = '\0';
 	pSetup->szInfo[0] = '\0';
+	pSetup->ubRecordMode = 0;
 }
