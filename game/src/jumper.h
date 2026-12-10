@@ -39,8 +39,24 @@ typedef enum tTakeoffBtns {
 	TAKEOFF_BOTH,
 } tTakeoffBtns;
 
+// Stat / equipment modifiers (career, rivals). fix16 multipliers, all
+// fix16_one = the tuned physics bit for bit (host_sim regression); a
+// multiplier equal to fix16_one is skipped, not multiplied.
+typedef struct tJumperMods {
+	fix16_t fInrunFric;   // inrun friction + crouch drag (skis, wax, crouch)
+	fix16_t fPush;        // takeoff push strength
+	fix16_t fLift;        // flight lift (suit, technique)
+	fix16_t fDrag;        // flight drag (suit, technique)
+	fix16_t fInstab;      // pitch instability + gusts (bindings, nerves)
+	fix16_t fLandTol;     // landing tolerance: impact + ski angle limits
+} tJumperMods;
+
+void jumperModsNeutral(tJumperMods *pMods);
+
 typedef struct tJumper {
 	tJumpPhase ePhase;
+	tJumperMods sMods;     // set to neutral by jumperInit*, override after
+	UWORD uwRand;          // gust LCG state (per jumper: rivals / replays)
 	UWORD uwTick;          // steps since the start of the jump
 	UWORD uwPhaseTick;     // steps in the current phase
 	// position / motion

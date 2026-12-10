@@ -22,10 +22,12 @@
 #include "jumper_bot.h"
 #include "scoring.h"
 #include "hill.h"
+#include "binio.h"
 
 static double F(fix16_t v) { return v / 65536.0; }
 static fix16_t s_fGate;
 static int s_iVerbose = 0;
+static const tJumperMods *s_pMods = 0; // non-0: applied after jumperInitAtGate
 
 static const char *landName(tLandType e) {
 	switch(e) {
@@ -44,6 +46,9 @@ typedef struct tResult {
 static tResult run(const char *szName, tJumpBot *pBot, fix16_t fWind, int isPrint) {
 	tJumper sJ;
 	jumperInitAtGate(&sJ, fWind, s_fGate);
+	if(s_pMods) {
+		sJ.sMods = *s_pMods;
+	}
 	tJumpInput sIn;
 	for(int i = 0; i < 50 * 90 && sJ.ePhase != JP_STOPPED; ++i) {
 		jumperBotInput(&sJ, pBot, &sIn);
@@ -98,7 +103,31 @@ static fix16_t tuneGate(void) {
 	return fHi;
 }
 
+// binio.h: big-endian layout and round trip, independent of the host
+static void testBinio(void) {
+	UBYTE pBuf[32];
+	UBYTE *p = pBuf;
+	p = binPutU8(p, 0xA5);
+	p = binPutU16(p, 0x1234);
+	p = binPutU32(p, 0xDEADBEEF);
+	p = binPutS16(p, -2);
+	p = binPutS32(p, -100000);
+	static const UBYTE pExpect[] = {
+		0xA5, 0x12, 0x34, 0xDE, 0xAD, 0xBE, 0xEF, 0xFF, 0xFE, 0xFF, 0xFE, 0x79, 0x60
+	};
+	check(p - pBuf == sizeof(pExpect) && !memcmp(pBuf, pExpect, sizeof(pExpect)), "binio: big-endian layout");
+	const UBYTE *q = pBuf;
+	int isOk = binGetU8(&q) == 0xA5;
+	isOk &= binGetU16(&q) == 0x1234;
+	isOk &= binGetU32(&q) == 0xDEADBEEF;
+	isOk &= binGetS16(&q) == -2;
+	isOk &= binGetS32(&q) == -100000;
+	check(isOk && q == p, "binio: round trip");
+	check(binChecksum(pBuf, 13) != binChecksum(pBuf, 12), "binio: checksum length");
+}
+
 int main(int argc, char **argv) {
+	testBinio();
 	int isWrite = argc > 1 && !strcmp(argv[1], "--write-gates");
 	int iOnly = -1;
 	if(argc > 2 && !strcmp(argv[1], "-v")) {
@@ -163,6 +192,22 @@ int main(int argc, char **argv) {
 		// to turn to the steep slope (the 20 deg rule) - never a telemark
 		check(rLateTwo.eLand != LAND_TELEMARK, "late both buttons: no telemark");
 		check(rHead.fDist >= rPerfect.fDist && rTail.fDist <= rPerfect.fDist, "headwind longer, tailwind shorter");
+
+		// stat / equipment modifiers (tJumperMods): direction checks
+		tJumperMods sMods;
+		jumperModsNeutral(&sMods); sMods.fLift = F16(1.03);
+		s_pMods = &sMods; jumperBotInit(&sBot, 1);
+		tResult rLift = run("average, lift +3%", &sBot, 0, 1);
+		jumperModsNeutral(&sMods); sMods.fInrunFric = F16(0.8);
+		jumperBotInit(&sBot, 1);
+		tResult rFast = run("average, fast skis", &sBot, 0, 1);
+		jumperModsNeutral(&sMods); sMods.fPush = F16(0.8);
+		jumperBotInit(&sBot, 1);
+		tResult rWeak = run("average, weak push", &sBot, 0, 1);
+		s_pMods = 0;
+		check(rLift.fDist > rAverage.fDist, "mods: more lift = longer");
+		check(rFast.fSpeed > rAverage.fSpeed, "mods: less inrun friction = faster");
+		check(rWeak.fDist < rAverage.fDist, "mods: weaker push = shorter");
 	}
 	if(isWrite) {
 		FILE *pOut = fopen("game/src/hill_gates.c", "w");

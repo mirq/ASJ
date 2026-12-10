@@ -30,6 +30,11 @@ void jumperPoseBlend(const tJumperPose *pA, const tJumperPose *pB, UBYTE ubT, tJ
 void jumperGfxCreate(tView *pView, UWORD *pPalette);
 void jumperGfxDestroy(void);
 
+// Jumper kit: sprite colours 17..19 / 21..23 = gear (skis, arms, gloves),
+// torso, legs + head (default: g_pJumperKitDefault, jump_setup.h).
+// Writes the palette and the colour registers.
+void jumperGfxSetKit(const UWORD *pCols);
+
 // Renders the settled poses at the angles they take into the figure cache
 // (~1 s at start-up instead of dropped frames during the jump)
 void jumperGfxPrewarm(void);

@@ -31,9 +31,9 @@ git clone --recurse-submodules https://github.com/mirq/ASJ   # or: git submodule
 The full-game plan and its progress: `docs/PLAN.md` (agents: `AGENTS.md`).
 
 ```sh
-# host asset tools (once, after an ACE update; any ACE checkout works)
-cmake -S /home/mirek/ace/ACE/tools -B /home/mirek/ace/ACE/tools/build -DCMAKE_BUILD_TYPE=Release
-cmake --build /home/mirek/ace/ACE/tools/build -j 8
+# host asset tools (once, after cloning or an ACE update)
+cmake -S game/deps/ace/tools -B game/deps/ace/tools/build -DCMAKE_BUILD_TYPE=Release
+cmake --build game/deps/ace/tools/build -j 8
 
 # game
 cmake -B game-build -S game \

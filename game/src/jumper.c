@@ -65,7 +65,18 @@ fix16_t jumperStepDt(void) {
 #define OUTRUN_BRAKE F16(4.2)       // m/s^2 once the slope is gentle (snowplough)
 #define FALL_MU F16(0.45)
 
-static UWORD s_uwRand = 1;
+static inline fix16_t modMul(fix16_t fV, fix16_t fMod) {
+	return fMod == fix16_one ? fV : fix16_mul(fV, fMod);
+}
+
+void jumperModsNeutral(tJumperMods *pMods) {
+	pMods->fInrunFric = fix16_one;
+	pMods->fPush = fix16_one;
+	pMods->fLift = fix16_one;
+	pMods->fDrag = fix16_one;
+	pMods->fInstab = fix16_one;
+	pMods->fLandTol = fix16_one;
+}
 
 // |v| from v^2 (m^2/s^2, fix16): fix16_sqrt costs thousands of cycles per
 // call on a 68000; a 65-entry table of sqrt(k * 32) with linear
@@ -92,10 +103,10 @@ static fix16_t fastSpeed(fix16_t fV2) {
 	return fA + fix16_mul(fB - fA, fFrac);
 }
 
-static WORD randJitter(void) {
-	// tiny LCG: deterministic gusts (host sim reproducible)
-	s_uwRand = s_uwRand * 25173 + 13849;
-	return (WORD)((s_uwRand >> 8) & 7) - 3; // -3..4
+static WORD randJitter(tJumper *pJ) {
+	// tiny LCG: deterministic gusts (host sim / replays reproducible)
+	pJ->uwRand = pJ->uwRand * 25173 + 13849;
+	return (WORD)((pJ->uwRand >> 8) & 7) - 3; // -3..4
 }
 
 static inline fix16_t absF(fix16_t f) {
@@ -163,7 +174,8 @@ void jumperInitAtGate(tJumper *pJ, fix16_t fWind, fix16_t fGateS) {
 	pJ->ubPose = POSE_SIT;       // on the start bench (user 2026-12-10)
 	pJ->ubPosePrev = POSE_SIT;
 	pJ->ubPoseBlend = 16;
-	s_uwRand = 1 + (UWORD)(fWind & 0xFFFF);
+	pJ->uwRand = 1 + (UWORD)(fWind & 0xFFFF);
+	jumperModsNeutral(&pJ->sMods);
 }
 
 WORD jumperFlightAlpha(const tJumper *pJ) {
@@ -180,7 +192,7 @@ static void applyPush(tJumper *pJ, fix16_t fQuality) {
 		return;
 	}
 	fix16_t fBtn = pJ->eTakeoffBtns == TAKEOFF_BOTH ? fix16_one : PUSH_ONE_BTN;
-	fix16_t fPush = fix16_mul(fix16_mul(PUSH_MAX, fQuality), fBtn);
+	fix16_t fPush = fix16_mul(fix16_mul(modMul(PUSH_MAX, pJ->sMods.fPush), fQuality), fBtn);
 	// normal of the table, pointing up and forward
 	WORD wTable = -g_pHillInrun[g_sHillInfo.uwInrunCount - 1].wAngle;
 	WORD wNormal = wTable + ANGLE_QUARTER;
@@ -233,7 +245,7 @@ static void takeoffButtons(tJumper *pJ, const tJumpInput *pIn) {
 			// add the missing part of the push
 			fix16_t fMissing = fix16_mul(fQ, fix16_one - PUSH_ONE_BTN);
 			WORD wNormal = -g_pHillInrun[g_sHillInfo.uwInrunCount - 1].wAngle + ANGLE_QUARTER;
-			fix16_t fPush = fix16_mul(PUSH_MAX, fMissing);
+			fix16_t fPush = fix16_mul(modMul(PUSH_MAX, pJ->sMods.fPush), fMissing);
 			pJ->fVx += fix16_mul(trigCos(wNormal), fPush);
 			pJ->fVy += fix16_mul(trigSin(wNormal), fPush);
 			pJ->isPushed = 1;
@@ -251,7 +263,8 @@ static void stepInrun(tJumper *pJ, const tJumpInput *pIn) {
 	// curvature (1/m) = angle decrease per 0.5 m in radians * 2
 	fix16_t fKappa = fix16_mul(fix16_from_int(wCurve), F16(2.0 * 6.2831853 / 4096));
 	fix16_t fNormal = fix16_mul(G, fCos) + fix16_mul(fV2, fKappa);
-	fix16_t fAcc = fix16_mul(G, fSin) - fix16_mul(INRUN_MU, fNormal) - fix16_mul(INRUN_KD, fV2);
+	fix16_t fAcc = fix16_mul(G, fSin) - fix16_mul(modMul(INRUN_MU, pJ->sMods.fInrunFric), fNormal) -
+		fix16_mul(modMul(INRUN_KD, pJ->sMods.fInrunFric), fV2);
 	pJ->fSpeed += fix16_mul(fAcc, DT);
 	pJ->fS += fix16_mul(pJ->fSpeed, DT);
 	inrunAt(pJ->fS, &pJ->fX, &pJ->fY, &wAngle, &wCurve);
@@ -324,7 +337,10 @@ static void touchdown(tJumper *pJ) {
 	if(pJ->ePhase == JP_FALL || !pJ->uwLandPressTick) {
 		isFall = 1; // no landing prepared
 	}
-	else if(fVn > IMPACT_FALL || wSkiVsSlope > LAND_ANGLE_FALL) {
+	else if(
+		fVn > modMul(IMPACT_FALL, pJ->sMods.fLandTol) ||
+		wSkiVsSlope > (WORD)(modMul(fix16_from_int(LAND_ANGLE_FALL), pJ->sMods.fLandTol) >> 16)
+	) {
 		isFall = 1;
 	}
 	else if(pJ->isSplit && pJ->uwTick - pJ->uwLandPressTick < TELEMARK_PREP_MIN) {
@@ -391,6 +407,8 @@ static void stepFlight(tJumper *pJ, const tJumpInput *pIn) {
 		fKl = fix16_mul(FLIGHT_KL, trigSin(wAlpha * 2));
 		fKd = FLIGHT_KD0 + fix16_mul(FLIGHT_KD1, fix16_mul(fSinA, fSinA));
 		fKl = fix16_mul(fKl, fix16_one + fix16_mul(pJ->fWind, WIND_LIFT));
+		fKl = modMul(fKl, pJ->sMods.fLift);
+		fKd = modMul(fKd, pJ->sMods.fDrag);
 		if(pJ->uwLandPressTick) {
 			fKl = fix16_mul(fKl, PREP_KL_FACTOR);
 			fKd += PREP_KD_ADD;
@@ -431,7 +449,10 @@ static void stepFlight(tJumper *pJ, const tJumpInput *pIn) {
 			pJ->wDriftAcc = 0;
 		}
 		else {
-			LONG lDrift16 = ((LONG)(wAlpha - ALPHA_EQ) * 16) / INST_DIV + randJitter() * GUST_16;
+			LONG lDrift16 = ((LONG)(wAlpha - ALPHA_EQ) * 16) / INST_DIV + randJitter(pJ) * GUST_16;
+			if(pJ->sMods.fInstab != fix16_one) {
+				lDrift16 = (LONG)fix16_mul(lDrift16, pJ->sMods.fInstab);
+			}
 			pJ->wDriftAcc += (WORD)((lDrift16 * (WORD)g_uwGameSpeed) / 100);
 			wDrift = pJ->wDriftAcc >> 4;
 			pJ->wDriftAcc -= wDrift << 4;

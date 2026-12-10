@@ -5,6 +5,7 @@
 #include <ace/managers/sprite.h>
 #include <ace/managers/system.h>
 #include <ace/utils/custom.h>
+#include "jump_setup.h"
 #include "game.h"
 #include "trig.h"
 #include "camera.h"
@@ -144,6 +145,7 @@ static tJumperPose s_sLastPose;
 static WORD s_wLastAngle;
 static UBYTE s_ubLastSplit;
 static UBYTE s_isWorkValid;
+static UWORD *s_pPalette;               // the view's global palette (sprite colours)
 static tBitMap *s_pCache;               // CACHE_SLOTS figures stacked vertically
 static UWORD s_pCacheKey[CACHE_SLOTS];
 static UBYTE s_ubCacheNext;             // round-robin replacement
@@ -207,11 +209,8 @@ void jumperGfxCreate(tView *pView, UWORD *pPalette) {
 	}
 	s_ubCacheNext = 0;
 	// Sprite pairs 0/1 and 2/3 use colours 17..19 and 21..23
-	static const UWORD pCols[3] = {0x9E2, 0x36D, 0xD31}; // lime gear, blue torso, red legs + head
-	for(UBYTE i = 0; i < 3; ++i) {
-		pPalette[17 + i] = pCols[i];
-		pPalette[21 + i] = pCols[i];
-	}
+	s_pPalette = pPalette;
+	jumperGfxSetKit(g_pJumperKitDefault);
 	// gauge (sprites 4/5): dim frame / zone, orange best zone, white needle
 	pPalette[25] = 0x89A;
 	pPalette[26] = 0xFA2;
@@ -220,6 +219,17 @@ void jumperGfxCreate(tView *pView, UWORD *pPalette) {
 	pPalette[29] = 0xF59;
 	pPalette[30] = 0xFFF;
 	pPalette[31] = 0x852; // start bench plank: wood brown
+}
+
+void jumperGfxSetKit(const UWORD *pCols) {
+	// the view runs ACE's global palette, loaded once by viewLoad; the
+	// copper only rewrites colours 0..3, so sprite colours set here stay
+	for(UBYTE i = 0; i < 3; ++i) {
+		s_pPalette[17 + i] = pCols[i];
+		s_pPalette[21 + i] = pCols[i];
+		g_pCustom->color[17 + i] = pCols[i];
+		g_pCustom->color[21 + i] = pCols[i];
+	}
 }
 
 // Renders a settled pose at one angle bucket into the cache (if missing)

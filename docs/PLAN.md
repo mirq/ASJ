@@ -53,15 +53,15 @@ Status legend: `[ ]` open, `[~]` in progress, `[x]` done (verified as noted).
 ## Phases
 
 ### Phase 0 - foundation
-- [ ] `binio.h`: big-endian put/get helpers + host test
-- [ ] `tJumperMods` in `jumper.h` (inrun speed, push, lift, drag,
+- [x] `binio.h`: big-endian put/get helpers + host test
+- [x] `tJumperMods` in `jumper.h` (inrun speed, push, lift, drag,
       instability, landing tolerance); neutral = identical host_sim output
-- [ ] gust RNG moved from a static into `tJumper` (several jumpers can be
+- [x] gust RNG moved from a static into `tJumper` (several jumpers can be
       simulated side by side - rivals, replays)
-- [ ] `tJumpSetup` / `tJumpOutcome` (`jump_setup.h`); `jump.c` reads its hill, wind, gate, mods,
+- [x] `tJumpSetup` / `tJumpOutcome` (`jump_setup.h`); `jump.c` reads its hill, wind, gate, mods,
       assists, kit colours from the setup and fills the outcome
 - [ ] second view (menu) + state switching without destroying the jump view
-- [ ] `ai-agent-instructions.md` updated
+- [x] `ai-agent-instructions.md` updated (section 0f)
 
 ### Phase 1 - menus and languages
 - [ ] menu framework: list / table / dialog widgets, mouse + joystick + keys
@@ -152,3 +152,9 @@ Status legend: `[ ]` open, `[~]` in progress, `[x]` done (verified as noted).
 
 - 2026-12-10: plan agreed; repository published to github.com/mirq/ASJ;
   phase 0 started.
+- 2026-12-10: phase 0 - binio.h (+ host test), tJumperMods (neutral =
+  identical host_sim output; sensitivity noted in ai-agent-instructions
+  0f), gust RNG per jumper, tJumpSetup / tJumpOutcome + assists + kit
+  colours in jump.c. ACE moved to a pinned submodule. Verified: host_sim
+  ALL OK, Amiga build, FS-UAE bot jump K120 130.0 m telemark, results ->
+  next jump, F2 bot persists. Next: menu view + state switching.

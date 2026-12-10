@@ -395,6 +395,36 @@ screen-grab it; use the Xephyr test instance.
   texture (BLTBDAT; BLIT_LINE_MODE_OR copies B along the line), so red
   alternates with purple. The phase flips per parallel line.
 
+## 0f. Full-game foundation (phase 0, 2026-12-10) - plan: docs/PLAN.md
+
+- **ACE is a git submodule** (`game/deps/ace`, pinned 5feb792; was a
+  symlink to ~/ace/ACE). Its asset tools are looked up INSIDE the
+  submodule (`game/deps/ace/tools/bin`): build them once with
+  `cmake -S game/deps/ace/tools -B game/deps/ace/tools/build`. After the
+  switch an old `game-build` failed with "Unknown CMake command
+  CPMAddPackage" (stale CPM cache): configure a fresh build dir.
+  `tools/host_sim.sh` takes `ACE_DIR=$PWD/game/deps/ace`.
+- **binio.h**: all game files are big-endian, written / read byte-wise
+  (`binPutU16/U32`, `binGetU16/U32`, `binChecksum`). host_sim checks the
+  byte layout and the round trip.
+- **tJumperMods** (jumper.h): fix16 multipliers for inrun friction, push,
+  lift, drag, instability, landing tolerance. `fix16_one` is skipped (not
+  multiplied), so neutral mods give the old physics bit for bit (host_sim
+  output diffed identical). Set by jumperInit* to neutral; override after.
+  Sensitivity (average bot): lift +3% = +1..+10 m; inrun friction -20% =
+  +1.4..+4.7 km/h and up to +27 m on K185; push -20% = -5..-15 m. Keep
+  equipment / stat ranges SMALL (a few percent).
+- **Gust RNG lives in tJumper** (`uwRand`, seeded from the wind as before):
+  several jumpers can be simulated side by side and replays stay exact.
+- **Jump session** (jump_setup.h, jump.h): `g_sJumpSetup` (hill, gate,
+  wind or random wind, free play, assists, control, bot skill, mods, kit,
+  name) is read by startJump(); `g_sJumpOutcome` is filled when the
+  results panel comes up (isDone). Without a menu the session fills a
+  free-play default (jumpSetupDefault). Assists gate the takeoff bar,
+  landing bar, balance gauge and cue texts. `jumperGfxSetKit` writes the
+  three sprite colours into the palette AND the colour registers (the
+  copper only touches 0..3, so they stay).
+
 ## 0a. Experiment: hill + jumper only (2026-12-09)
 
 F4 (debug, cycles; F1 shows `M<n> FPS x MIN y`, fps measured over 50-vblank
