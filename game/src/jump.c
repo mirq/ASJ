@@ -868,6 +868,18 @@ void gsJumpLoop(void) {
 		);
 	}
 	jumperGfxSetGauge(s_isGauge, s_wGaugePx);
+	{
+		// snow: the world streams left past the locked camera with the
+		// jumper's speed, the wind pushes it (headwind = towards the jumper)
+		fix16_t fVx = (pJ->ePhase == JP_INRUN || pJ->ePhase == JP_OUTRUN) ?
+			fix16_mul(pJ->fSpeed, F16(0.8)) : pJ->fVx;
+		if(pJ->ePhase == JP_GATE || pJ->ePhase == JP_STOPPED) {
+			fVx = 0;
+		}
+		WORD wFlow = -(WORD)((fVx * (WORD)g_uwGameSpeed / 100) >> 14) -
+			(WORD)(shownWind() >> 13);
+		jumperGfxSetSnow(1, wFlow, s_isResults ? RESULTS_PANEL_Y1 : -1);
+	}
 	jumperGfxSetPlank(g_sPlank.isOn, g_sPlank.pX, g_sPlank.pY);
 	jumperGfxSetAdBoard(g_sAdSprite.isOn, g_sAdSprite.ubWord, g_sAdSprite.wX, g_sAdSprite.wY, g_sAdSprite.wH, g_sAdSprite.wSlope);
 	s_uwGfxLines = beamSince(uwT);

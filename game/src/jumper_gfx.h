@@ -76,6 +76,10 @@ void jumperGfxSetPanelClip(WORD wLeft, WORD wRight, WORD wBottom);
 // the double-buffered copper list).
 void jumperGfxSetGauge(UBYTE isOn, WORD wNeedle);
 
+// Snowfall on sprite 5: flakes drift by wFlowX16 (1/16 px per loop, scaled
+// by each flake's depth); none at or above wPanelBottom (results panel)
+void jumperGfxSetSnow(UBYTE isOn, WORD wFlowX16, WORD wPanelBottom);
+
 // Pink sponsor panel (sprites 6 + 7, 32 px wide, white word ubWord from
 // adverts_data.h on Manner pink): centre wCx, wCy (game px), wH rows,
 // sheared along the board's screen slope wSlope (Q8). Call every loop.

@@ -84,3 +84,20 @@ convertBitmaps(
 	SOURCES ${RES_DIR}/trees/trees.png
 	DESTINATIONS ${DATA_DIR}/trees.bm
 )
+
+# Sound effects (tools/make_sfx.py): 8-bit unsigned mono WAVs, converted for
+# ptplayer (first word zeroed, length even, normalized by audio_conv).
+file(MAKE_DIRECTORY ${DATA_DIR}/sfx)
+foreach(SFX_NAME
+	tick confirm back beep go takeoff land land_hard fall
+	cheer cheer_big gasp ding
+	jingle_title jingle_win jingle_podium
+	wind ski
+)
+	convertAudio(
+		TARGET ${GAME_LINKED}
+		SOURCE ${RES_DIR}/sfx/${SFX_NAME}.wav
+		DESTINATION ${DATA_DIR}/sfx/${SFX_NAME}.sfx
+		PTPLAYER NORMALIZE
+	)
+endforeach()

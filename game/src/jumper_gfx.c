@@ -90,6 +90,21 @@ static tSprite *s_pSprites[JGFX_CHANNELS];
 // right screen edge - the player steers up / down, so the needle moves up /
 // down with the hand (mouse forward = lean forward = needle up)
 #define GAUGE_CHANNEL 4
+// Snowfall: sprite 5 (colours 25..27, shared with the gauge), ONE channel
+// reused down the screen - every flake is its own sprite in the DMA chain
+// (control words, 2 data rows), sorted by y in fixed row slots
+#define SNOW_CHANNEL 5
+#define SNOW_FLAKES 24
+#define SNOW_SLOT 9                   // rows per flake slot (24 x 9 = 216)
+#define SNOW_ROWS (SNOW_FLAKES * 3 + 1)
+static tBitMap *s_pSnowBm;
+static tSprite *s_pSnow;
+static const tView *s_pSnowView;
+static UBYTE s_isSnowShown;
+static WORD s_pFlakeX[SNOW_FLAKES];   // 1/16 px
+static UBYTE s_pFlakeY[SNOW_FLAKES];  // 1/16 row inside the slot
+static UBYTE s_pFlakeDepth[SNOW_FLAKES]; // 1 (far) .. 4 (near)
+static UWORD s_uwSnowRand = 4711;
 // Pink sponsor panel: sprites 6 + 7 side by side (colours 29..31), 32 px
 // wide, AD_ROWS tall, double-buffered like the jumper
 #define AD_CHANNEL 6
@@ -184,6 +199,17 @@ void jumperGfxCreate(tView *pView, UWORD *pPalette) {
 	for(UBYTE i = 0; i < JGFX_CHANNELS; ++i) {
 		s_pSprites[i] = spriteAdd(i, s_pChannelBm[0][i]);
 	}
+	s_pSnowBm = bitmapCreate(16, SNOW_ROWS, 2, BMF_CLEAR | BMF_INTERLEAVED);
+	s_pSnow = spriteAdd(SNOW_CHANNEL, s_pSnowBm);
+	s_pSnowView = pView;
+	spriteSetEnabled(s_pSnow, 0);
+	s_isSnowShown = 0;
+	for(UBYTE i = 0; i < SNOW_FLAKES; ++i) {
+		s_uwSnowRand = s_uwSnowRand * 25173 + 13849;
+		s_pFlakeX[i] = (WORD)((s_uwSnowRand >> 4) % 320) << 4;
+		s_pFlakeY[i] = (UBYTE)((s_uwSnowRand & 0x7F) % ((SNOW_SLOT - 3) * 16));
+		s_pFlakeDepth[i] = 1 + (UBYTE)((s_uwSnowRand >> 12) & 3);
+	}
 	s_pGaugeBm = bitmapCreate(16, GAUGE_H + 2, 2, BMF_CLEAR | BMF_INTERLEAVED);
 	s_pGauge = spriteAdd(GAUGE_CHANNEL, s_pGaugeBm);
 	s_pGauge->wX = GAUGE_X;
@@ -277,6 +303,7 @@ void jumperGfxDestroy(void) {
 	bitmapDestroy(s_pWork);
 	bitmapDestroy(s_pCache);
 	bitmapDestroy(s_pGaugeBm);
+	bitmapDestroy(s_pSnowBm);
 	for(UBYTE ubSet = 0; ubSet < 2; ++ubSet) {
 		for(UBYTE i = 0; i < 2; ++i) {
 			bitmapDestroy(s_pAdBm[ubSet][i]);
@@ -721,6 +748,52 @@ void jumperGfxDraw(
 static void gaugeRow(UWORD *pRow, UWORD uwMask, UBYTE ubColor) {
 	pRow[0] = (pRow[0] & ~uwMask) | ((ubColor & 1) ? uwMask : 0);
 	pRow[1] = (pRow[1] & ~uwMask) | ((ubColor & 2) ? uwMask : 0);
+}
+
+void jumperGfxSetSnow(UBYTE isOn, WORD wFlowX16, WORD wPanelBottom) {
+	if(isOn) {
+		// rewrite the whole chain: per flake POS / CTL + 2 data rows
+		UWORD *pW = (UWORD*)s_pSnowBm->Planes[0];
+		const tView *pView = s_pSnowView;
+		for(UBYTE i = 0; i < SNOW_FLAKES; ++i) {
+			UBYTE ubD = s_pFlakeDepth[i];
+			// near flakes drift and fall faster (parallax)
+			s_pFlakeX[i] += (wFlowX16 * ubD) / 2 + ((s_uwSnowRand >> (i & 7)) & 3) - 1;
+			if(s_pFlakeX[i] < 0) s_pFlakeX[i] += 320 << 4;
+			if(s_pFlakeX[i] >= (320 << 4)) s_pFlakeX[i] -= 320 << 4;
+			s_pFlakeY[i] += 2 + ubD * 2;
+			if(s_pFlakeY[i] >= (SNOW_SLOT - 3) * 16) {
+				s_pFlakeY[i] = 0;
+				s_uwSnowRand = s_uwSnowRand * 25173 + 13849;
+				s_pFlakeX[i] = (WORD)((s_uwSnowRand >> 4) % 320) << 4;
+			}
+			WORD wY = i * SNOW_SLOT + (s_pFlakeY[i] >> 4);
+			WORD wX = s_pFlakeX[i] >> 4;
+			UBYTE ubH = ubD >= 3 ? 2 : 1;
+			UBYTE isHidden = wY + ubH > GAME_HEIGHT - 2 || wY <= wPanelBottom;
+			UWORD uwVStart = pView->ubPosY + wY;
+			UWORD uwVStop = uwVStart + ubH;
+			UWORD uwHStart = pView->ubPosX - 1 + wX;
+			pW[0] = (UWORD)((uwVStart << 8) | ((uwHStart >> 1) & 0xFF));
+			pW[1] = (UWORD)((uwVStop << 8) | (((uwVStart >> 8) & 1) << 2) |
+				(((uwVStop >> 8) & 1) << 1) | (uwHStart & 1));
+			// colour 3 = white (grey-blue colour 1 vanished in the sky);
+			// far flakes 1 px, near ones 2 x 2
+			UWORD uwPix = isHidden ? 0 : (ubD >= 3 ? 0xC000 : 0x8000);
+			for(UBYTE r = 0; r < 2; ++r) {
+				pW[2 + r * 2] = r < ubH ? uwPix : 0;
+				pW[3 + r * 2] = r < ubH ? uwPix : 0;
+			}
+			pW += 6;
+		}
+		pW[0] = 0;
+		pW[1] = 0;
+	}
+	if(isOn != s_isSnowShown) {
+		spriteSetEnabled(s_pSnow, isOn);
+		s_isSnowShown = isOn;
+	}
+	spriteProcessChannel(SNOW_CHANNEL);
 }
 
 void jumperGfxSetGauge(UBYTE isOn, WORD wNeedle) {
