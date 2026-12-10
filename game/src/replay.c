@@ -1,6 +1,7 @@
 /* ASJ - jump replays */
 #include "replay.h"
 #include "binio.h"
+#include "hill.h"
 
 void replayBegin(tReplay *pR, const tJumpSetup *pSetup, const tJumper *pJ, fix16_t fGateS) {
 	pR->ubHill = pSetup->ubHill;
@@ -20,6 +21,7 @@ void replayBegin(tReplay *pR, const tJumpSetup *pSetup, const tJumper *pJ, fix16
 	pR->fDistance = 0;
 	pR->ubLand = LAND_NONE;
 	pR->fTotal = 0;
+	pR->uwJudgeSeed = 0;
 	pR->uwSteps = 0;
 	pR->isOverflow = 0;
 }
@@ -36,10 +38,11 @@ void replayRecord(tReplay *pR, const tJumpInput *pIn, UBYTE ubSpeed) {
 	pS->ubSpeed = ubSpeed;
 }
 
-void replayFinish(tReplay *pR, const tJumper *pJ, fix16_t fTotal) {
+void replayFinish(tReplay *pR, const tJumper *pJ, fix16_t fTotal, UWORD uwJudgeSeed) {
 	pR->fDistance = pJ->fDistance;
 	pR->ubLand = (UBYTE)pJ->eLand;
 	pR->fTotal = fTotal;
+	pR->uwJudgeSeed = uwJudgeSeed;
 }
 
 void replayToSetup(const tReplay *pR, tJumpSetup *pSetup) {
@@ -101,7 +104,7 @@ static void getMods(const UBYTE **pp, tJumperMods *pM) {
 	pM->fLandTol = binGetS32(pp);
 }
 
-#define HEADER_BYTES (4 + 2 + 1 + 4 + 4 + 14 + 24 + 6 + 1 + REPLAY_LABEL_LEN + 4 + 1 + 4 + 2 + 2)
+#define HEADER_BYTES (4 + 2 + 1 + 4 + 4 + 14 + 24 + 6 + 1 + REPLAY_LABEL_LEN + 4 + 1 + 4 + 2 + 2 + 2)
 
 ULONG replayEncode(const tReplay *pR, UBYTE *pBuf, ULONG ulMax) {
 	if(pR->isOverflow || ulMax < HEADER_BYTES + 4) {
@@ -126,6 +129,7 @@ ULONG replayEncode(const tReplay *pR, UBYTE *pBuf, ULONG ulMax) {
 	p = binPutS32(p, pR->fDistance);
 	p = binPutU8(p, pR->ubLand);
 	p = binPutS32(p, pR->fTotal);
+	p = binPutU16(p, pR->uwJudgeSeed);
 	p = binPutU16(p, pR->uwSteps);
 	UBYTE *pRuns = p;
 	p = binPutU16(p, 0);
@@ -157,6 +161,31 @@ ULONG replayEncode(const tReplay *pR, UBYTE *pBuf, ULONG ulMax) {
 	return p - pBuf;
 }
 
+static UBYTE modOk(fix16_t f) {
+	return f >= F16(0.5) && f <= F16(1.5);
+}
+
+static UBYTE replayIsSane(const tReplay *pR) {
+	if(pR->ubHill >= g_ubHillCount || pR->ubLand > LAND_FALL) {
+		return 0;
+	}
+	const tHill *pH = &g_pHills[pR->ubHill];
+	fix16_t fInrun = (fix16_t)(pH->sInfo.uwInrunCount - 1) << HILL_STEP_SHIFT;
+	if(pR->fGateS < 0 || pR->fGateS > fInrun - F16(20)) {
+		return 0;
+	}
+	const tWindParams *pW = &pR->sWind;
+	if(
+		pW->fMean < -F16(10) || pW->fMean > F16(10) || pW->fVar < 0 || pW->fVar > F16(10) ||
+		pW->fCross < 0 || pW->fCross > F16(10)
+	) {
+		return 0;
+	}
+	const tJumperMods *pM = &pR->sMods;
+	return modOk(pM->fInrunFric) && modOk(pM->fPush) && modOk(pM->fLift) &&
+		modOk(pM->fDrag) && modOk(pM->fInstab) && modOk(pM->fLandTol);
+}
+
 static UBYTE decode(tReplay *pR, const UBYTE *pBuf, ULONG ulSize, UBYTE isSteps) {
 	if(ulSize < HEADER_BYTES + 4 || pBuf[0] != 'A' || pBuf[1] != 'S' || pBuf[2] != 'J' || pBuf[3] != 'R') {
 		return 0;
@@ -186,16 +215,23 @@ static UBYTE decode(tReplay *pR, const UBYTE *pBuf, ULONG ulSize, UBYTE isSteps)
 	pR->fDistance = binGetS32(&p);
 	pR->ubLand = binGetU8(&p);
 	pR->fTotal = binGetS32(&p);
+	pR->uwJudgeSeed = binGetU16(&p);
 	UWORD uwSteps = binGetU16(&p);
 	UWORD uwRuns = binGetU16(&p);
 	pR->isOverflow = 0;
 	if(uwSteps > REPLAY_MAX_STEPS || (ULONG)(p - pBuf) + (ULONG)uwRuns * 4 + 4 != ulSize) {
 		return 0;
 	}
+	// a checksum only proves the file is intact, not that it is sane:
+	// everything that indexes a table or drives the physics is checked
+	if(!replayIsSane(pR)) {
+		return 0;
+	}
 	pR->uwSteps = uwSteps;
 	if(!isSteps) {
 		return 1;
 	}
+	tReplayStep *pSteps = pR->pSteps;
 	UWORD uwPos = 0;
 	for(UWORD r = 0; r < uwRuns; ++r) {
 		UBYTE ubCount = binGetU8(&p);
@@ -203,11 +239,15 @@ static UBYTE decode(tReplay *pR, const UBYTE *pBuf, ULONG ulSize, UBYTE isSteps)
 		sS.ubBtn = binGetU8(&p);
 		sS.bLean = (BYTE)binGetU8(&p);
 		sS.ubSpeed = binGetU8(&p);
-		if(!ubCount || uwPos + ubCount > uwSteps) {
+		if(
+			!ubCount || uwPos + ubCount > uwSteps || sS.ubBtn > (JUMP_BTN_L | JUMP_BTN_R) ||
+			sS.ubSpeed < GAME_SPEED_MIN || sS.ubSpeed > GAME_SPEED_MAX ||
+			sS.bLean > 64 || sS.bLean < -64
+		) {
 			return 0;
 		}
 		while(ubCount--) {
-			pR->pSteps[uwPos++] = sS;
+			pSteps[uwPos++] = sS;
 		}
 	}
 	return uwPos == uwSteps;

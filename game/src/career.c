@@ -574,6 +574,10 @@ static UBYTE buildComp(tCareer *pC, tComp *pComp, BYTE bBonus) {
 		return 0xFF;
 	}
 	const tCalEvent *pE = &sEv.sCal;
+	// contest events FIRST: the home-crowd form bonus (bHomeForm) must be
+	// in the player's skill / mods computed below
+	eventsRollContest(pC, &sEv, &pC->sPlan);
+	pC->isPlanned = 1;
 	static tCompEntrant s_pEnt[COMP_MAX_ENTRANTS];
 	UBYTE n;
 	if(pE->isTeam) {
@@ -603,9 +607,6 @@ static UBYTE buildComp(tCareer *pC, tComp *pComp, BYTE bBonus) {
 	for(UBYTE i = 0; i < 3; ++i) {
 		sDef.pKit[i] = pC->sP.pKit[i];
 	}
-	// contest events
-	eventsRollContest(pC, &sEv, &pC->sPlan);
-	pC->isPlanned = 1;
 	tEventPlan *pPlan = &pC->sPlan;
 	sDef.ubCancelRound = pPlan->ubCancelRound;
 	sDef.isForceGateChange = pPlan->isForceGateChange;
@@ -622,7 +623,7 @@ static UBYTE buildComp(tCareer *pC, tComp *pComp, BYTE bBonus) {
 		}
 	}
 	// a rival's suit is found illegal
-	if(pPlan->uwMask & (1 << EVT_DSQ_RIVAL_SUIT)) {
+	if(pPlan->ulMask & (1UL << EVT_DSQ_RIVAL_SUIT)) {
 		UBYTE ubTop = pComp->ubEntryCount / 2;
 		UBYTE ubPick = 0xFF;
 		for(UBYTE tries = 0; tries < 8 && ubTop; ++tries) {
@@ -643,7 +644,7 @@ static UBYTE buildComp(tCareer *pC, tComp *pComp, BYTE bBonus) {
 			}
 		}
 		else {
-			pPlan->uwMask &= ~(1 << EVT_DSQ_RIVAL_SUIT);
+			pPlan->ulMask &= ~(1UL << EVT_DSQ_RIVAL_SUIT);
 		}
 	}
 	if(pPlan->ubDsqPlayerRound && ubPlayer != 0xFF) {
@@ -804,8 +805,8 @@ void careerFinishEvent(tCareer *pC, tComp *pComp, tCareerResult *pRes) {
 	pRes->ubChamp = pE->ubChamp;
 	pRes->isTeam = isTeam;
 	pRes->isCancelled = pComp->isCancelled;
-	pRes->isHomeCrowd = (pC->sPlan.uwMask & (1 << EVT_HOME_CROWD)) != 0;
-	pRes->isRivalDsq = (pC->sPlan.uwMask & (1 << EVT_DSQ_RIVAL_SUIT)) != 0;
+	pRes->isHomeCrowd = (pC->sPlan.ulMask & (1UL << EVT_HOME_CROWD)) != 0;
+	pRes->isRivalDsq = (pC->sPlan.ulMask & (1UL << EVT_DSQ_RIVAL_SUIT)) != 0;
 	UBYTE ubKind = careerRecordKind(pE->ubKind);
 	UBYTE ubPlayer = 0xFF;
 	for(UBYTE i = 0; i < pComp->ubEntryCount; ++i) {

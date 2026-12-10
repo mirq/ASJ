@@ -6,6 +6,8 @@
 #include "fastfix.h"
 
 char *textAppend(char *p, const char *s);
+// Appends at most uwMax characters of s (bounded copy of table strings)
+char *textAppendMax(char *p, const char *s, UWORD uwMax);
 char *textAppendUInt(char *p, ULONG ulVal);
 // fix16 with one decimal, optional explicit '+' for positive values
 char *textAppendFix1(char *p, fix16_t fVal, UBYTE isSigned);

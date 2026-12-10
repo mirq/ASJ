@@ -175,7 +175,7 @@ void eventChoose(tCareer *pC, const tEventRes *pRes, UBYTE ubAccept) {
 }
 
 static void addPlan(tEventPlan *pPlan, UBYTE ubId, LONG lA0, LONG lA1) {
-	pPlan->uwMask |= 1 << ubId;
+	pPlan->ulMask |= 1UL << ubId;
 	if(pPlan->ubCount < EVENT_PLAN_MAX) {
 		tEventRes *pR = &pPlan->pRes[pPlan->ubCount++];
 		pR->ubId = ubId;

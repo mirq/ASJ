@@ -42,7 +42,7 @@ static void line(tBitMap *pBm, UWORD uwX, UWORD uwRow, char *sz, UBYTE ubColor) 
 }
 
 void resultsDraw(const tJumper *pJ, const tJumpScore *pScore, UBYTE isFreePlay) {
-	char szDist[48], szLand[48], szJudges[48], szStyle[48], szTotal[48], szInfo[48], szClick[48];
+	char szDist[96], szLand[96], szJudges[48], szStyle[96], szTotal[96], szInfo[96], szClick[96];
 	char szA[16], szB[16];
 	char *p;
 
@@ -77,7 +77,7 @@ void resultsDraw(const tJumper *pJ, const tJumpScore *pScore, UBYTE isFreePlay) 
 	textAppendFix1(szB, pJ->fWind, 1);
 	langFormat(szInfo, sizeof(szInfo), STR_RES_INFO, szA, szB, 0, 0);
 	textAppend(szClick, S(isFreePlay ? STR_RES_NEXT : STR_RES_CONTINUE));
-	char szComp[48];
+	char szComp[96];
 	szComp[0] = '\0';
 	if(pScore->fWindPts || pScore->fGatePts) {
 		textAppendFix1(szA, pScore->fWindPts, 1);

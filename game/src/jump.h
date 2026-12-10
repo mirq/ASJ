@@ -14,6 +14,8 @@ extern tJumpOutcome g_sJumpOutcome;
 extern tReplay g_sReplayRec;    // last recorded jump (any mode but replay)
 extern tReplay g_sReplayPlay;   // source for JUMP_CONTROL_REPLAY
 #define REPLAY_DIR "replays"
+// One shared buffer for encoding / reading replay files (studio + save)
+extern UBYTE g_pReplayFile[REPLAY_FILE_MAX];
 UBYTE jumpSaveReplay(const tReplay *pR);         // file I/O
 void jumpReplayPath(char *szPath, UWORD uwNum);  // replays/RNNN.RPL
 

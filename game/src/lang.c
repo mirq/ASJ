@@ -46,9 +46,33 @@ UBYTE langLoad(tLang eLang) {
 	UWORD uwCount = isOk ? binGetU16(&p) : 0;
 	ULONG ulBlob = isOk ? binGetU32(&p) : 0;
 	if(
-		!isOk || uwVer != LANG_FILE_VERSION || uwCount != STR_COUNT ||
+		!isOk || uwVer != LANG_FILE_VERSION || uwCount != STR_COUNT || !ulBlob ||
 		12 + (ULONG)uwCount * 2 + ulBlob != ulSize
 	) {
+		memFree(pData, ulSize);
+		return 0;
+	}
+	// every offset inside the blob, the blob NUL-terminated, every string
+	// at most LANG_STR_MAX bytes (callers format into fixed buffers)
+	const UBYTE *pBlob = p + uwCount * 2;
+	if(pBlob[ulBlob - 1]) {
+		isOk = 0;
+	}
+	for(UWORD i = 0; isOk && i < uwCount; ++i) {
+		ULONG ulOff = (p[i * 2] << 8) | p[i * 2 + 1];
+		if(ulOff >= ulBlob) {
+			isOk = 0;
+			break;
+		}
+		ULONG ulLen = 0;
+		while(pBlob[ulOff + ulLen]) {
+			++ulLen;
+		}
+		if(ulLen > LANG_STR_MAX) {
+			isOk = 0;
+		}
+	}
+	if(!isOk) {
 		memFree(pData, ulSize);
 		return 0;
 	}

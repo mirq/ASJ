@@ -15,10 +15,11 @@
 
 static tUiList s_sList;
 static char s_pFiles[LIST_MAX][16];
-static char s_pRows[LIST_MAX][40];
+#define ROW_LEN 64
+static char s_pRows[LIST_MAX][ROW_LEN];
 static UBYTE s_ubFiles;
 static UBYTE s_ubSel;
-static UBYTE s_pBuf[REPLAY_FILE_MAX];
+#define s_pBuf g_pReplayFile
 static UBYTE s_isAsk;        // action panel open for a saved replay
 static tUiList s_sAsk;
 
@@ -30,14 +31,22 @@ static void rowText(char *sz, const tReplay *pR, const char *szFile) {
 	}
 	*p++ = ' ';
 	*p = '\0';
-	p = textAppend(p, pR->ubHill < g_ubHillCount ? g_pHills[pR->ubHill].szName : "?");
+	const char *szHill = pR->ubHill < g_ubHillCount ? g_pHills[pR->ubHill].szName : "?";
+	for(UBYTE i = 0; i < 15 && szHill[i]; ++i) {
+		*p++ = szHill[i];
+	}
+	*p = '\0';
 	p = textAppend(p, "  ");
 	p = textAppendFix1(p, pR->fDistance, 0);
 	p = textAppend(p, " ");
 	p = textAppend(p, S(STR_UNIT_M));
 	if(pR->szName[0]) {
+		// "R001 " 5 + hill <= 15 + 2 + "123.5 M" 8 + 2 + name <= 12 + NUL < ROW_LEN
 		p = textAppend(p, "  ");
-		textAppend(p, pR->szName);
+		for(UBYTE i = 0; i < 12 && pR->szName[i]; ++i) {
+			*p++ = pR->szName[i];
+		}
+		*p = '\0';
 	}
 }
 
@@ -47,10 +56,10 @@ static void scan(void) {
 		char szPath[40];
 		char *p = textAppend(szPath, REPLAY_DIR "/");
 		textAppend(p, s_pFiles[i]);
-		ULONG ulSize = fileioLoadInto(szPath, s_pBuf, sizeof(s_pBuf));
-		static tReplay sHead;
-		if(replayDecodeHeader(&sHead, s_pBuf, ulSize)) {
-			rowText(s_pRows[i], &sHead, s_pFiles[i]);
+		ULONG ulSize = fileioLoadInto(szPath, s_pBuf, REPLAY_FILE_MAX);
+		// the playback buffer doubles as the header scratch (18 KB saved)
+		if(replayDecodeHeader(&g_sReplayPlay, s_pBuf, ulSize)) {
+			rowText(s_pRows[i], &g_sReplayPlay, s_pFiles[i]);
 		}
 		else {
 			textAppend(textAppend(s_pRows[i], s_pFiles[i]), " ?");
@@ -121,7 +130,7 @@ static void loop(void) {
 			char szPath[40];
 			textAppend(textAppend(szPath, REPLAY_DIR "/"), s_pFiles[ubFile]);
 			if(uiListTag(&s_sAsk) == 0) {
-				ULONG ulSize = fileioLoadInto(szPath, s_pBuf, sizeof(s_pBuf));
+				ULONG ulSize = fileioLoadInto(szPath, s_pBuf, REPLAY_FILE_MAX);
 				if(replayDecode(&g_sReplayPlay, s_pBuf, ulSize)) {
 					play(&g_sReplayPlay);
 				}

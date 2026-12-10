@@ -298,7 +298,12 @@ static void runJump(UBYTE isWatch) {
 	menuRunJump();
 }
 
-static void advance(void) {
+static void runJump(UBYTE isWatch);
+
+// One step of the competition. isWatch: the player asked to watch the next
+// rival - a round end / the end is still handled normally (compNext reports
+// them once only)
+static void advanceEx(UBYTE isWatch) {
 	UBYTE ubE = 0;
 	UBYTE ubRoundBefore = g_sComp.ubRound;
 	tCompNext eN = compNext(&g_sComp, &ubE);
@@ -313,6 +318,10 @@ static void advance(void) {
 			ticker();
 			footer();
 			showPlayerReady();
+			return;
+		}
+		if(isWatch) {
+			runJump(1);
 			return;
 		}
 		// the last N jumpers of the final round: offer to watch them
@@ -353,6 +362,10 @@ static void advance(void) {
 	}
 }
 
+static void advance(void) {
+	advanceEx(0);
+}
+
 static void enter(void) {
 	s_eState = RUN_NEXT;
 	s_isFast = 0;
@@ -368,13 +381,29 @@ static void resume(void) {
 	if(s_isWaitJump) {
 		s_isWaitJump = 0;
 		tJumpOutcome sOut = g_sJumpOutcome;
-		if(!sOut.isDone || sOut.isAborted) {
-			// left the jump with Esc: did not start
-			sOut.isDsq = 1;
-			sOut.fDistance = 0;
-		}
 		UBYTE isPlayer = compIsPlayer(&g_sComp, s_ubEntry);
-		compApplyOutcome(&g_sComp, s_ubEntry, &sOut);
+		UBYTE isApplied = 0;
+		if(!sOut.isDone || sOut.isAborted) {
+			if(isPlayer) {
+				// the player left the jump (Esc): did not start = DSQ
+				UBYTE *p = (UBYTE*)&sOut;
+				for(UWORD i = 0; i < sizeof(sOut); ++i) {
+					p[i] = 0;
+				}
+				sOut.isDone = 1;
+				sOut.isDsq = 1;
+				sOut.eLand = LAND_NONE;
+			}
+			else {
+				// stopped watching a rival: his jump is simulated
+				compSimJump(&g_sComp, s_ubEntry);
+				isApplied = 1;
+			}
+		}
+		if(!isApplied && !compApplyOutcome(&g_sComp, s_ubEntry, &sOut)) {
+			// not the jumper due (should not happen): keep the event going
+			compSimJump(&g_sComp, s_ubEntry);
+		}
 		s_ubLastEntry = s_ubEntry;
 		s_eState = RUN_NEXT;
 		drawAll();
@@ -397,13 +426,10 @@ static void loop(void) {
 				s_isFast = 1;   // the rest of the rivals at once
 			}
 			else if(e == UI_RIGHT && g_sComp.eState != CS_DONE) {
-				// watch the next rival in 3D
-				UBYTE ubE;
-				if(compNext(&g_sComp, &ubE) == COMP_NEXT_JUMP && !compIsPlayer(&g_sComp, ubE)) {
-					s_ubEntry = ubE;
-					runJump(1);
-					return;
-				}
+				// watch the next rival in 3D (or the round end / the
+				// player's turn, whichever comes next)
+				advanceEx(1);
+				return;
 			}
 			if(s_isFast) {
 				// until the player, a watch offer or the round end
@@ -448,11 +474,13 @@ static void loop(void) {
 			}
 			else if(e == UI_OK) {
 				if(s_eState == RUN_DONE) {
-					void (*cbDone)(void) = s_sRun.cbDone;
-					screenPop();
-					if(cbDone) {
-						cbDone();
+					// the owner consumes g_sComp BEFORE its screen resumes
+					// (its resume may build the next competition); cbDone
+					// must not push screens - the owner's resume does that
+					if(s_sRun.cbDone) {
+						s_sRun.cbDone();
 					}
+					screenPop();
 					return;
 				}
 				s_eState = RUN_NEXT;

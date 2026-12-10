@@ -7,6 +7,7 @@
 #include <ace/managers/mouse.h>
 #include <ace/managers/system.h>
 #include <ace/managers/timer.h>
+#include <ace/managers/memory.h>
 #include <ace/managers/ptplayer.h>
 #include "jump.h"
 #include "menu.h"
@@ -23,11 +24,14 @@ tState g_pGameStates[STATE_COUNT] = {
 
 tFont *g_pFont = 0;
 tFont *g_pFontBig = 0;
+UBYTE g_isLowMem = 0;
 
 #define GENERIC_MAIN_LOOP_CONDITION gameIsRunning() && g_pGameStateManager->pCurrent
 #include <ace/generic/main.h>
 
 void genericCreate(void) {
+	// fast RAM = all free memory minus the chip part
+	g_isLowMem = (memGetFreeSize() - memGetFreeChipSize()) < 256 * 1024UL;
 	keyCreate();
 	joyOpen();
 	mouseCreate(MOUSE_PORT_1);

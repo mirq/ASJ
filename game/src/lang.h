@@ -15,6 +15,10 @@ typedef enum tLang {
 
 extern tLang g_eLang;
 
+// Longest string a table may hold (langLoad rejects longer ones;
+// tools/make_lang.py enforces it too)
+#define LANG_STR_MAX 255
+
 // Loads one language (file I/O: wraps itself in systemUse/Unuse). On
 // failure the previous table stays (or "?" strings if none).
 UBYTE langLoad(tLang eLang);

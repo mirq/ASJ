@@ -10,7 +10,7 @@
 #include "jump_setup.h"
 
 #define REPLAY_MAX_STEPS 6000   // 2 minutes
-#define REPLAY_VERSION 1
+#define REPLAY_VERSION 2   // 2: judges' seed
 #define REPLAY_LABEL_LEN 24
 
 typedef struct tReplayStep {
@@ -33,6 +33,7 @@ typedef struct tReplay {
 	fix16_t fDistance;
 	UBYTE ubLand;          // tLandType
 	fix16_t fTotal;        // points
+	UWORD uwJudgeSeed;     // scoringCompute seed: playback gives the same notes
 	UWORD uwSteps;
 	UBYTE isOverflow;      // longer than REPLAY_MAX_STEPS: not saveable
 	tReplayStep pSteps[REPLAY_MAX_STEPS];
@@ -42,7 +43,7 @@ typedef struct tReplay {
 // wind), one call per physics step with the input given to jumperStep
 void replayBegin(tReplay *pR, const tJumpSetup *pSetup, const tJumper *pJ, fix16_t fGateS);
 void replayRecord(tReplay *pR, const tJumpInput *pIn, UBYTE ubSpeed);
-void replayFinish(tReplay *pR, const tJumper *pJ, fix16_t fTotal);
+void replayFinish(tReplay *pR, const tJumper *pJ, fix16_t fTotal, UWORD uwJudgeSeed);
 
 // Playback: fills a setup that reproduces the jump; the input of step i
 void replayToSetup(const tReplay *pR, tJumpSetup *pSetup);

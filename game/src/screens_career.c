@@ -26,6 +26,7 @@ static char s_szVenue[32];
 
 enum {
 	POST_NONE,
+	POST_SHOW_RESULTS,  // event finished: push its results screen
 	POST_RESULTS,       // results screen of the event
 	POST_INTERVIEW,     // the interview
 	POST_LETTER,        // call-up / relegation letter
@@ -41,14 +42,24 @@ enum {
 #define SAVE_B "career1.sav"
 static UBYTE s_pSaveBuf[CAREER_SAVE_MAX];
 
+static ULONG s_ulDiskSeq;   // highest valid sequence found on the disk
+
 static UBYTE loadFile(const char *szPath, tCareer *pC) {
 	ULONG ulSize = fileioLoadInto(szPath, s_pSaveBuf, sizeof(s_pSaveBuf));
-	return ulSize && careerLoad(pC, s_pSaveBuf, ulSize);
+	if(!ulSize) {
+		return 0;
+	}
+	ULONG ulSeq = careerSaveSeq(s_pSaveBuf, ulSize);
+	if(ulSeq > s_ulDiskSeq) {
+		s_ulDiskSeq = ulSeq;
+	}
+	return careerLoad(pC, s_pSaveBuf, ulSize);
 }
 
 // The newest valid of the two alternating files
 static UBYTE careerLoadNewest(void) {
 	static tCareer sB;
+	s_ulDiskSeq = 0;
 	UBYTE isA = loadFile(SAVE_A, &s_sCareer);
 	UBYTE isB = loadFile(SAVE_B, &sB);
 	if(isB && (!isA || sB.ulSeq > s_sCareer.ulSeq)) {
@@ -58,14 +69,32 @@ static UBYTE careerLoadNewest(void) {
 	return isA;
 }
 
-// Writes over the OLDER file: a power cut mid-write never loses the career
+// Writes the next sequence number into the slot it selects (the older
+// file); the sequence only advances after a verified write, so a failed
+// write retries the same slot and never touches the newest good copy
 static UBYTE careerSaveNow(void) {
-	++s_sCareer.ulSeq;
+	ULONG ulKeep = s_sCareer.ulSeq;
+	s_sCareer.ulSeq = ulKeep + 1;
 	ULONG ulSize = careerSave(&s_sCareer, s_pSaveBuf, sizeof(s_pSaveBuf));
-	if(!ulSize) {
+	UBYTE isOk = ulSize && fileioSave((s_sCareer.ulSeq & 1) ? SAVE_B : SAVE_A, s_pSaveBuf, ulSize);
+	if(!isOk) {
+		s_sCareer.ulSeq = ulKeep;
 		return 0;
 	}
-	return fileioSave((s_sCareer.ulSeq & 1) ? SAVE_B : SAVE_A, s_pSaveBuf, ulSize);
+	if(s_sCareer.ulSeq > s_ulDiskSeq) {
+		s_ulDiskSeq = s_sCareer.ulSeq;
+	}
+	return 1;
+}
+
+static UBYTE s_isSaveFailMsg;
+
+// Autosave between the events: a failure is shown once (write protected
+// floppy) instead of silently losing progress
+static void autoSave(void) {
+	if(!careerSaveNow()) {
+		s_isSaveFailMsg = 1;
+	}
 }
 
 //------------------------------------------------------------------ helpers
@@ -731,7 +760,8 @@ static const tScreen s_sScreenRetire = {.cbEnter = retireEnter, .cbLoop = retire
 
 //------------------------------------------------------------- interviews
 
-static UBYTE s_ubTalkSit;
+static UBYTE s_ubTalkSit;               // interview on screen (onAnswer)
+static UBYTE s_ubPendingTalk = INT_NONE; // interview to show after the event screen
 
 static const char *onAnswer(UBYTE ubAnswer) {
 	tInterviewEffect sE;
@@ -772,7 +802,7 @@ static const char *onEventChoice(UBYTE ubAnswer) {
 		eventChoose(&s_sCareer, &s_sWeekEvt, ubAnswer);
 		UBYTE ubSit = interviewPickEvent(&s_sCareer, s_sWeekEvt.ubId, ubAnswer);
 		if(ubSit != INT_NONE) {
-			s_ubTalkSit = ubSit;   // shown after the event screen (POST_WEEK)
+			s_ubPendingTalk = ubSit;   // shown after the event screen (POST_WEEK)
 		}
 	}
 	return 0;
@@ -887,8 +917,12 @@ static void hubLoop(void) {
 	tUiEv e = uiListInput(&s_sList, uiPoll());
 	s_ubHubSel = s_sList.ubSel;
 	if(e == UI_BACK) {
-		careerSaveNow();
-		screenPop();
+		if(careerSaveNow()) {
+			screenPop();
+		}
+		else {
+			menuMessage(S(STR_MENU_CAREER), S(STR_SAVE_FAILED));
+		}
 		return;
 	}
 	if(e != UI_OK) {
@@ -922,6 +956,10 @@ static void hubLoop(void) {
 // next one: results -> interview -> letter -> random event -> save
 static void hubResume(void) {
 	switch(s_ubPostStep) {
+		case POST_SHOW_RESULTS:
+			s_ubPostStep = POST_RESULTS;
+			screenPush(&s_sScreenResults);
+			return;
 		case POST_RESULTS:
 			s_ubPostStep = POST_INTERVIEW;
 			if(talk(interviewPick(&s_sCareer, &s_sRes))) {
@@ -938,7 +976,7 @@ static void hubResume(void) {
 			// fall through
 		case POST_LETTER:
 			s_ubPostStep = POST_WEEK;
-			s_ubTalkSit = INT_NONE;
+			s_ubPendingTalk = INT_NONE;
 			if(s_sCareer.eState == CST_EVENT) {
 				eventsRollWeek(&s_sCareer, &s_sWeekEvt);
 				if(s_sWeekEvt.ubId != EVT_NONE) {
@@ -949,14 +987,17 @@ static void hubResume(void) {
 			// fall through
 		case POST_WEEK:
 			s_ubPostStep = POST_DONE;
-			if(s_ubTalkSit != INT_NONE && talk(s_ubTalkSit)) {
-				s_ubTalkSit = INT_NONE;
-				return;
+			if(s_ubPendingTalk != INT_NONE) {
+				UBYTE ubSit = s_ubPendingTalk;
+				s_ubPendingTalk = INT_NONE;
+				if(talk(ubSit)) {
+					return;
+				}
 			}
 			// fall through
 		case POST_DONE:
 			s_ubPostStep = POST_NONE;
-			careerSaveNow();
+			autoSave();
 			break;
 		case POST_SEASON:
 			s_ubPostStep = POST_SEASON_TALK;
@@ -966,7 +1007,7 @@ static void hubResume(void) {
 			// fall through
 		case POST_SEASON_TALK:
 			s_ubPostStep = POST_NONE;
-			careerSaveNow();
+			autoSave();
 			if(s_sCareer.eState == CST_RETIRED) {
 				screenReplace(&s_sScreenRetire);
 				return;
@@ -976,6 +1017,10 @@ static void hubResume(void) {
 			break;
 	}
 	hubEnter();
+	if(s_isSaveFailMsg) {
+		s_isSaveFailMsg = 0;
+		menuMessage(S(STR_MENU_CAREER), S(STR_SAVE_FAILED));
+	}
 }
 
 static const tScreen s_sScreenHub = {.cbEnter = hubEnter, .cbLoop = hubLoop, .cbResume = hubResume};
@@ -989,8 +1034,7 @@ static void onPlayerResult(UBYTE ubEntry, const tJumpOutcome *pOut) {
 
 static void onCompDone(void) {
 	careerFinishEvent(&s_sCareer, &g_sComp, &s_sRes);
-	s_ubPostStep = POST_RESULTS;
-	screenPush(&s_sScreenResults);
+	s_ubPostStep = POST_SHOW_RESULTS;   // hubResume pushes the results
 }
 
 static void startEvent(UBYTE isSimulate) {
@@ -1121,8 +1165,10 @@ static void startLoop(void) {
 			cfgSave();
 			careerNew(&s_sCareer, ((ULONG)timerGet() << 16) ^ 0x41534A, g_sConfig.szName,
 				g_sConfig.ubNation, s_pKits[s_ubKit], s_isShort);
-			s_sCareer.ulSeq = 0;
-			careerSaveNow();
+			// above any career already on the disk: an older save with a
+			// higher number must never win the next load
+			s_sCareer.ulSeq = s_ulDiskSeq;
+			autoSave();
 			s_ubPostStep = POST_NONE;
 			screenReplace(&s_sScreenHub);
 			break;

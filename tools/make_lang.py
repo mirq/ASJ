@@ -109,6 +109,8 @@ def check_text(lang, key, opts, text, where, errors):
 	except UnicodeEncodeError as e:
 		errors.append(f'{lang} {where} {key}: character not in Latin-2: {e.object[e.start:e.end]!r}')
 		return None
+	if len(b) > 255:   # lang.h LANG_STR_MAX: the game rejects longer strings
+		errors.append(f'{lang} {where} {key}: {len(b)} bytes > 255')
 	is_big = 'big' in opts
 	widths = W_BIG if is_big else W_SMALL
 	for c in re.sub(rb'\{[0-3]\}', b'', b):

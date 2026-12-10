@@ -10,6 +10,7 @@
 #include "jumper_bot.h"
 #include "hill.h"
 #include "replay.h"
+#include "scoring.h"
 
 static int s_iFails;
 static void check(int isOk, const char *sz) {
@@ -53,7 +54,9 @@ int main(void) {
 				replayRecord(&s_sRec, &sIn, (UBYTE)g_uwGameSpeed);
 				jumperStep(&sJ, &sIn);
 			}
-			replayFinish(&s_sRec, &sJ, 0);
+			tJumpScore sScore;
+			scoringCompute(&sJ, 4321, 0, 0, &sScore);
+			replayFinish(&s_sRec, &sJ, sScore.fTotal, 4321);
 			ULONG ulSize = replayEncode(&s_sRec, s_pBuf, sizeof(s_pBuf));
 			check(ulSize > 0, "encode");
 			memset(&s_sPlay, 0xAA, sizeof(s_sPlay));
@@ -77,7 +80,10 @@ int main(void) {
 				g_uwGameSpeed = ubSpeed;
 				jumperStep(&sP, &sIn);
 			}
+			tJumpScore sPScore;
+			scoringCompute(&sP, s_sPlay.uwJudgeSeed, 0, 0, &sPScore);
 			int isSame = sP.fDistance == sJ.fDistance && sP.eLand == sJ.eLand &&
+				sPScore.fTotal == s_sPlay.fTotal &&
 				sP.fX == sJ.fX && sP.fY == sJ.fY && sP.uwTick == sJ.uwTick &&
 				s_sPlay.fDistance == sJ.fDistance;
 			printf("%-14s case %d: %5u steps, %4lu bytes, dist %6.1f / replay %6.1f %s\n",

@@ -10,6 +10,7 @@
 #include "jump.h"
 #include "jumper.h"
 #include "screens.h"
+#include <ace/managers/memory.h>
 
 static tUiList s_sList;
 
@@ -125,6 +126,18 @@ static void optEnter(void) {
 	s_sList.ubSel = s_ubOptSel;
 	uiPanel(46, 46, 228, 5 * UI_ROW_H + 8);
 	uiListDraw(&s_sList);
+	// memory readout (diagnostics for chip-only machines)
+	{
+		char sz[48];
+		ULONG ulChip = memGetFreeChipSize();
+		ULONG ulAll = memGetFreeSize();
+		char *p = textAppend(sz, "CHIP ");
+		p = textAppendUInt(p, ulChip >> 10);
+		p = textAppend(p, "K  FAST ");
+		p = textAppendUInt(p, (ulAll - ulChip) >> 10);
+		textAppend(p, g_isLowMem ? "K  LOW" : "K");
+		uiTextC(UI_W / 2, 200, sz, UIC_DIM, 0);
+	}
 	uiFooter(S(STR_FOOTER_VALUE));
 }
 

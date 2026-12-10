@@ -62,7 +62,7 @@ typedef struct tEventRes {
 typedef struct tEventPlan {
 	UBYTE ubCount;
 	tEventRes pRes[EVENT_PLAN_MAX];
-	UWORD uwMask;              // bit (1 << tEventId)
+	ULONG ulMask;              // bit (1UL << tEventId): 18 events > 16 bits
 	UWORD uwDsqRival;          // career rival pool index, 0xFFFF none
 	UBYTE ubDsqRivalRound;     // main round (1-based)
 	UBYTE ubDsqPlayerRound;    // main round (1-based), 0 none (suit or skis)

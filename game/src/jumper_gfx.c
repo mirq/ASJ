@@ -54,7 +54,8 @@
 
 // Rendered-figure cache: a jumper in a settled pose at a ~2.8 deg angle
 // step is drawn once and then only copied into the sprites
-#define CACHE_SLOTS 160
+#define CACHE_SLOTS 160          // array size; s_ubCacheSlots is the used count
+#define CACHE_SLOTS_LOWMEM 32
 #define CACHE_EMPTY 0xFFFF
 #define ANGLE_BUCKET_SHIFT 5   // 4096 / 32 = 128 angle steps per turn
 
@@ -164,6 +165,7 @@ static UWORD *s_pPalette;               // the view's global palette (sprite col
 static tBitMap *s_pCache;               // CACHE_SLOTS figures stacked vertically
 static UWORD s_pCacheKey[CACHE_SLOTS];
 static UBYTE s_ubCacheNext;             // round-robin replacement
+static UBYTE s_ubCacheSlots;            // CACHE_SLOTS, or fewer without fast RAM
 
 static UBYTE *cacheSlot(UBYTE ubSlot) {
 	return (UBYTE*)s_pCache->Planes[0] + (ULONG)ubSlot * JGFX_SIZE * s_pCache->BytesPerRow;
@@ -195,7 +197,8 @@ void jumperGfxCreate(tView *pView, UWORD *pPalette) {
 		}
 	}
 	spriteManagerCreate(pView, COP_SPRITES, 0);
-	systemSetDmaBit(DMAB_SPRITE, 1);
+	// sprite DMA goes on in jump.c viewShow, once this view's copper (with
+	// the sprite pointers) is installed - the menu copper has none
 	for(UBYTE i = 0; i < JGFX_CHANNELS; ++i) {
 		s_pSprites[i] = spriteAdd(i, s_pChannelBm[0][i]);
 	}
@@ -229,7 +232,8 @@ void jumperGfxCreate(tView *pView, UWORD *pPalette) {
 	s_wGaugeShown = 0x7FFF;
 	s_ubSet = 1;
 	s_isWorkValid = 0;
-	s_pCache = bitmapCreate(JGFX_SIZE, JGFX_SIZE * CACHE_SLOTS, 2, BMF_INTERLEAVED);
+	s_ubCacheSlots = g_isLowMem ? CACHE_SLOTS_LOWMEM : CACHE_SLOTS;
+	s_pCache = bitmapCreate(JGFX_SIZE, JGFX_SIZE * s_ubCacheSlots, 2, BMF_INTERLEAVED);
 	for(UBYTE i = 0; i < CACHE_SLOTS; ++i) {
 		s_pCacheKey[i] = CACHE_EMPTY;
 	}
@@ -573,7 +577,7 @@ static void copyRows(UBYTE *pSrc, UBYTE *pDst, UWORD uwRows) {
 }
 
 static UBYTE cacheFind(UWORD uwKey) {
-	for(UBYTE i = 0; i < CACHE_SLOTS; ++i) {
+	for(UBYTE i = 0; i < s_ubCacheSlots; ++i) {
 		if(s_pCacheKey[i] == uwKey) {
 			return i;
 		}
@@ -585,7 +589,7 @@ static UBYTE cacheRender(
 	UWORD uwKey, const tJumperPose *pPose, UBYTE ubSplit, UWORD uwBucket, BYTE bLean
 ) {
 	UBYTE ubSlot = s_ubCacheNext;
-	s_ubCacheNext = (s_ubCacheNext + 1) % CACHE_SLOTS;
+	s_ubCacheNext = (s_ubCacheNext + 1) % s_ubCacheSlots;
 	s_pCacheKey[ubSlot] = uwKey;
 	WORD wAngle = (WORD)((uwBucket << ANGLE_BUCKET_SHIFT) + (1 << (ANGLE_BUCKET_SHIFT - 1)));
 	renderFigure(wAngle, pPose, ubSplit, bLean * LEAN_STEP);
@@ -769,7 +773,9 @@ void jumperGfxSetSnow(UBYTE isOn, WORD wFlowX16, WORD wPanelBottom) {
 			}
 			WORD wY = i * SNOW_SLOT + (s_pFlakeY[i] >> 4);
 			WORD wX = s_pFlakeX[i] >> 4;
-			UBYTE ubH = ubD >= 3 ? 2 : 1;
+			// the declared height must match the reserved 2 rows: with 1 the
+			// DMA read the padding row as the next POS/CTL (0 = end of chain)
+			UBYTE ubH = 2;
 			UBYTE isHidden = wY + ubH > GAME_HEIGHT - 2 || wY <= wPanelBottom;
 			UWORD uwVStart = pView->ubPosY + wY;
 			UWORD uwVStop = uwVStart + ubH;
@@ -780,9 +786,10 @@ void jumperGfxSetSnow(UBYTE isOn, WORD wFlowX16, WORD wPanelBottom) {
 			// colour 3 = white (grey-blue colour 1 vanished in the sky);
 			// far flakes 1 px, near ones 2 x 2
 			UWORD uwPix = isHidden ? 0 : (ubD >= 3 ? 0xC000 : 0x8000);
+			UBYTE ubRows = ubD >= 3 ? 2 : 1;   // far flakes 1 px, near 2 x 2
 			for(UBYTE r = 0; r < 2; ++r) {
-				pW[2 + r * 2] = r < ubH ? uwPix : 0;
-				pW[3 + r * 2] = r < ubH ? uwPix : 0;
+				pW[2 + r * 2] = r < ubRows ? uwPix : 0;
+				pW[3 + r * 2] = r < ubRows ? uwPix : 0;
 			}
 			pW += 6;
 		}

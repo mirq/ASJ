@@ -26,8 +26,9 @@ void windSetupApply(UBYTE ubDir, UBYTE ubStrength, UBYTE ubGusts, tJumpSetup *pS
 
 // Competition runner (screens_comp.c): the caller fills g_sComp
 // (compInit) and pushes the runner; cbPlayerResult runs after each of the
-// player's jumps (may push an interview), cbDone after the final results
-// (the runner has popped itself).
+// player's jumps (may push an interview); cbDone runs after the final
+// results, BEFORE the runner pops: consume g_sComp there, do not push
+// screens (the owner's cbResume runs right after and may do that).
 extern tComp g_sComp;
 typedef struct tCompRun {
 	const char *szTitle;           // big title line (event)

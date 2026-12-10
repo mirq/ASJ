@@ -110,6 +110,7 @@ static char s_szSub[40];
 static UBYTE s_isTourShown;
 static UBYTE s_ubLastRank;
 static UBYTE s_ubFellOnce;
+static UBYTE s_ubPendingTalk = INT_NONE;  // interview after the stage
 
 static const char *playerName(void) {
 	return g_sConfig.szName[0] ? g_sConfig.szName : "PLAYER";
@@ -341,20 +342,20 @@ static void onCompDone(void) {
 			}
 		}
 		if(s_ubLastRank == 1) {
-			talkInterview(INT_TEAM_WIN, playerName(), s_szSub, 0);
+			s_ubPendingTalk = INT_TEAM_WIN;
 		}
 		else if(s_ubLastRank && s_ubLastRank <= 3) {
-			talkInterview(INT_TEAM_PODIUM, playerName(), s_szSub, 0);
+			s_ubPendingTalk = INT_TEAM_PODIUM;
 		}
 	}
 	else if(s_ubLastRank == 1) {
-		talkInterview(INT_WIN, playerName(), s_szSub, 0);
+		s_ubPendingTalk = INT_WIN;
 	}
 	else if(s_ubLastRank && s_ubLastRank <= 3) {
-		talkInterview(INT_PODIUM, playerName(), s_szSub, 0);
+		s_ubPendingTalk = INT_PODIUM;
 	}
 	++s_ubStage;
-	// the next stage starts from this screen's resume
+	// the interview and the next stage start from this screen's resume
 }
 
 static void startStage(void) {
@@ -556,6 +557,12 @@ static void setupEnter(void) {
 }
 
 static void setupResume(void) {
+	if(s_ubPendingTalk != INT_NONE) {
+		UBYTE ubSit = s_ubPendingTalk;
+		s_ubPendingTalk = INT_NONE;
+		talkInterview(ubSit, playerName(), s_szSub, 0);
+		return;
+	}
 	if(s_ubStage != 0xFF) {
 		// between the stages of a tour (or after the last one)
 		UBYTE ubStages = s_isTeam ? 1 : stageCount();
@@ -588,6 +595,7 @@ static void setupLoop(void) {
 			s_ubStage = 0;
 			s_isTourShown = 0;
 			s_ubFellOnce = 0;
+			s_ubPendingTalk = INT_NONE;
 			startStage();
 		}
 		else if(ubTag == SC_NAME) {

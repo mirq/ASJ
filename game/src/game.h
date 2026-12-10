@@ -91,6 +91,9 @@ extern tStateManager *g_pGameStateManager;
 extern tState g_pGameStates[STATE_COUNT];
 extern tFont *g_pFont;     // small (9 rows)
 extern tFont *g_pFontBig;  // titles (18 rows)
+// No (or little) fast RAM: code, data and graphics all share the 1 MB of
+// chip RAM. Smaller jumper cache, no jingles (set once at boot).
+extern UBYTE g_isLowMem;
 
 //-------------------------------------------------------------------- FUNCTIONS
 

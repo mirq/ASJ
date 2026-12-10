@@ -6,7 +6,7 @@
 #include "game.h"
 #include "text.h"
 
-#define HUD_TEXT_LEN 48 // copied with a bound: longer texts are cut
+#define HUD_TEXT_LEN 96 // copied with a bound: longer texts are cut (lang widths keep them on screen)
 
 typedef struct tHudField {
 	UWORD uwX, uwY, uwW;

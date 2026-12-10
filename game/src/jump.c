@@ -94,7 +94,8 @@ static UBYTE s_ubExperiment; // F4 render experiment, see gsJumpLoop
 // HUD text buffers. The debug line once grew past a 40 byte buffer and
 // overwrote g_sCamera (next in BSS) - blank frames, camera thousands of
 // metres away. Size generously and check in buildHud.
-#define HUD_BFR_LEN 96
+#define HUD_BFR_LEN 128
+#define HUD_STR_MAX 80   // a table string in a HUD line (+ szInfo <= 23 + numbers < 128)
 static char s_pHud[HUD_FIELD_COUNT][HUD_BFR_LEN];
 
 static void startJump(void) {
@@ -135,8 +136,14 @@ static void startJump(void) {
 	// (free play keeps the F2 bot toggle across jumps)
 	jumperBotInit(&s_sBot, pSet->eControl == JUMP_CONTROL_BOT ? pSet->ubBotSkill : 0);
 	jumperGfxSetKit(pSet->pKit);
-	g_sJumpOutcome.isDone = 0;
-	g_sJumpOutcome.isAborted = 0;
+	{
+		// a stale DSQ / record flag must never reach the next jump
+		UBYTE *p = (UBYTE*)&g_sJumpOutcome;
+		for(UWORD i = 0; i < sizeof(g_sJumpOutcome); ++i) {
+			p[i] = 0;
+		}
+	}
+	s_ubPendingPress = 0;
 	s_isResults = 0;
 	s_uwStoppedTicks = 0;
 	s_ubHudTick = 99; // rebuild the HUD texts right away
@@ -370,7 +377,7 @@ static void cueText(char *p) {
 			else if(pJ->uwPhaseTick < 75 && pJ->uwPhaseTick > 4) {
 				// takeoff verdict for 1.5 s
 				if(pJ->eTakeoffBtns == TAKEOFF_NONE) {
-					textAppend(p, S(STR_CUE_NOPUSH));
+					textAppendMax(p, S(STR_CUE_NOPUSH), HUD_STR_MAX);
 				}
 				else if(pJ->fTakeoffQuality <= 0) {
 					textAppend(p, pJ->fTakeoffDist < 0 ? S(STR_CUE_LATE_NOPUSH) : S(STR_CUE_EARLY_NOPUSH));
@@ -378,7 +385,7 @@ static void cueText(char *p) {
 				else {
 					UWORD uwQ = (UWORD)(fix16_mul(pJ->fTakeoffQuality, F16(100)) >> 16);
 					if(uwQ >= 95) {
-						p = textAppend(p, S(STR_CUE_PERFECT));
+						p = textAppendMax(p, S(STR_CUE_PERFECT), HUD_STR_MAX);
 					}
 					else {
 						char szQ[8];
@@ -387,15 +394,15 @@ static void cueText(char *p) {
 					}
 					if(pJ->eTakeoffBtns == TAKEOFF_ONE) {
 						p = textAppend(p, " ");
-						textAppend(p, S(STR_CUE_ONEBTN));
+						textAppendMax(p, S(STR_CUE_ONEBTN), HUD_STR_MAX);
 					}
 				}
 			}
 			else if(s_fLandT >= 0 && s_fLandT <= LAND_CUE_T) {
-				textAppend(p, S(STR_CUE_LAND));
+				textAppendMax(p, S(STR_CUE_LAND), HUD_STR_MAX);
 			}
 			else {
-				textAppend(p, S(STR_CUE_BALANCE));
+				textAppendMax(p, S(STR_CUE_BALANCE), HUD_STR_MAX);
 			}
 			break;
 		default:
@@ -413,12 +420,21 @@ static UWORD strLen(const char *sz) {
 
 // HUD wind: at the jumper in the air, else the hill average ("live"),
 // rounded to 0.1 m/s so the arrow only redraws when the figure changes
+// computed once per loop (five sectors of value noise)
+static fix16_t s_fShownWind;
+static ULONG s_ulShownWindTick = 0xFFFFFFFF;
+
 static fix16_t shownWind(void) {
 	const tJumper *pJ = &s_sJumper;
+	if(pJ->ulWorldTick == s_ulShownWindTick && pJ->ePhase != JP_FLIGHT) {
+		return s_fShownWind;
+	}
+	s_ulShownWindTick = pJ->ulWorldTick;
 	fix16_t fW = (pJ->ePhase == JP_FLIGHT) ? pJ->fWind :
 		windHillAverage(&pJ->sWindP, pJ->ulWorldTick);
 	fix16_t fQ = (fW >= 0 ? fW + 3277 : fW - 3277) / 6554;
-	return fQ * 6554;
+	s_fShownWind = fQ * 6554;
+	return s_fShownWind;
 }
 
 static void buildHud(void) {
@@ -429,7 +445,7 @@ static void buildHud(void) {
 	if(pJ->fDistance) {
 		p = textAppendFix1(p, pJ->fDistance, 0);
 		p = textAppend(p, " ");
-		textAppend(p, S(STR_UNIT_M));
+		textAppendMax(p, S(STR_UNIT_M), HUD_STR_MAX);
 	}
 	else if(pJ->ePhase == JP_INRUN || pJ->ePhase == JP_FLIGHT) {
 		fix16_t fV = pJ->fSpeed;
@@ -441,7 +457,7 @@ static void buildHud(void) {
 		}
 		p = textAppendFix1(p, fix16_mul(fV, F16(3.6)), 0);
 		p = textAppend(p, " ");
-		textAppend(p, S(STR_UNIT_KMH));
+		textAppendMax(p, S(STR_UNIT_KMH), HUD_STR_MAX);
 	}
 	else {
 		p = textAppend(p, "K");
@@ -449,7 +465,7 @@ static void buildHud(void) {
 		p = textAppend(p, " HS");
 		textAppendUInt(p, g_sHillInfo.fHs >> 16);
 	}
-	textAppend(s_pHud[HUD_FIELD_MID], hintText());
+	textAppendMax(s_pHud[HUD_FIELD_MID], hintText(), HUD_STR_MAX);
 	textAppendFix1(s_pHud[HUD_FIELD_RIGHT], shownWind(), 1);
 
 	p = s_pHud[HUD_FIELD_DEBUG];
@@ -472,10 +488,10 @@ static void buildHud(void) {
 		p = textAppendFix1(p, fix16_from_int(s_uwFpsMin10 == 999 ? 0 : s_uwFpsMin10) / 10, 0);
 	}
 	else if(s_ubSavedMsg) {
-		textAppend(p, S(s_isSaveOk ? STR_SAVED : STR_SAVE_FAILED));
+		textAppendMax(p, S(s_isSaveOk ? STR_SAVED : STR_SAVE_FAILED), HUD_STR_MAX);
 	}
 	else if(g_sJumpSetup.eControl == JUMP_CONTROL_REPLAY) {
-		p = textAppend(p, S(s_isPaused ? STR_REPLAY_PAUSED : STR_REPLAY));
+		p = textAppendMax(p, S(s_isPaused ? STR_REPLAY_PAUSED : STR_REPLAY), HUD_STR_MAX);
 		p = textAppend(p, "  A");
 		p = textAppendFix1(p, fix16_from_int(jumperFlightAlpha(pJ)) * 360 / ANGLE_FULL, 1);
 		p = textAppend(p, "  H");
@@ -485,10 +501,10 @@ static void buildHud(void) {
 	}
 	else if(s_isResults) {
 		if(s_isRecord) {
-			p = textAppend(p, S(STR_REC_NEW));
+			p = textAppendMax(p, S(STR_REC_NEW), HUD_STR_MAX);
 			p = textAppend(p, "   ");
 		}
-		textAppend(p, S(STR_RES_SAVE_HINT));
+		textAppendMax(p, S(STR_RES_SAVE_HINT), HUD_STR_MAX);
 	}
 	else if(s_isBot) {
 		p = textAppend(p, "AUTO A");
@@ -690,6 +706,10 @@ void gsJumpLoop(void) {
 		if(s_isSlow) {
 			uwSteps = (++s_ubSlowTick & 3) ? 0 : 1; // look at the animation
 		}
+		// a button press in a loop without a physics step (F3 slow motion)
+		// waits for the next step instead of being lost
+		sIn.ubPressed |= s_ubPendingPress;
+		s_ubPendingPress = uwSteps ? 0 : sIn.ubPressed;
 		// start light (competitions): no start on red; DSQ after the time
 		if(s_sJumper.ePhase == JP_GATE && s_ubLight != LIGHT_OFF) {
 			if(s_ubLight == LIGHT_RED) {
@@ -717,10 +737,9 @@ void gsJumpLoop(void) {
 				}
 			}
 		}
-		// a button press in a loop without a physics step (F3 slow motion)
-		// waits for the next step instead of being lost
-		sIn.ubPressed |= s_ubPendingPress;
-		s_ubPendingPress = uwSteps ? 0 : sIn.ubPressed;
+		if(s_sJumper.ePhase == JP_GATE && (s_ubLight == LIGHT_RED || s_ubDsqLoops)) {
+			s_ubPendingPress = 0;
+		}
 		uwT = beamNow();
 		UBYTE isReplay = g_sJumpSetup.eControl == JUMP_CONTROL_REPLAY;
 		if(isReplay) {
@@ -732,7 +751,10 @@ void gsJumpLoop(void) {
 		for(UWORD i = 0; i < uwSteps; ++i) {
 			if(isReplay) {
 				UBYTE ubSpeed = (UBYTE)g_uwGameSpeed;
-				replayGetStep(&g_sReplayPlay, s_uwReplayStep++, &sIn, &ubSpeed);
+				if(!replayGetStep(&g_sReplayPlay, s_uwReplayStep, &sIn, &ubSpeed)) {
+					break;   // end of the recording (results follow)
+				}
+				++s_uwReplayStep;
 				g_uwGameSpeed = ubSpeed;
 			}
 			else if(!s_isBot) {
@@ -745,6 +767,14 @@ void gsJumpLoop(void) {
 					inputLeanReset();
 					sIn.wLean = 0;
 				}
+			}
+			// the start light rule per STEP (the bot makes a new press for
+			// every step, a queued press arrives after the frame check)
+			if(
+				!isReplay && s_sJumper.ePhase == JP_GATE &&
+				(s_ubLight == LIGHT_RED || s_ubDsqLoops)
+			) {
+				sIn.ubPressed = 0;
 			}
 			if(!isReplay) {
 				replayRecord(&g_sReplayRec, &sIn, (UBYTE)g_uwGameSpeed);
@@ -760,14 +790,22 @@ void gsJumpLoop(void) {
 		}
 		s_uwPhysLines = beamSince(uwT);
 		loopSounds();
-		if(s_sJumper.ePhase == JP_STOPPED && ++s_uwStoppedTicks >= RESULTS_DELAY / 2) {
+		UBYTE isReplayEnd = isReplay && s_uwReplayStep >= g_sReplayPlay.uwSteps &&
+			s_sJumper.ePhase != JP_GATE;
+		if(
+			(s_sJumper.ePhase == JP_STOPPED && ++s_uwStoppedTicks >= RESULTS_DELAY / 2) ||
+			(isReplayEnd && !s_isResults)
+		) {
+			// judges: a replay uses the recorded seed (same notes)
+			UWORD uwJudgeSeed = g_sJumpSetup.eControl == JUMP_CONTROL_REPLAY ?
+				g_sReplayPlay.uwJudgeSeed : randUw(&s_sRand);
 			scoringCompute(
-				&s_sJumper, randUw(&s_sRand), g_sJumpSetup.fGateLowered,
+				&s_sJumper, uwJudgeSeed, g_sJumpSetup.fGateLowered,
 				g_sJumpSetup.isWindComp, &s_sScore
 			);
 			sfxPlay(SFX_DING);
 			if(g_sJumpSetup.eControl != JUMP_CONTROL_REPLAY) {
-				replayFinish(&g_sReplayRec, &s_sJumper, s_sScore.fTotal);
+				replayFinish(&g_sReplayRec, &s_sJumper, s_sScore.fTotal, uwJudgeSeed);
 				// hill record: landed jumps of the player (not bots / replays)
 				if(
 					g_sJumpSetup.eControl == JUMP_CONTROL_PLAYER && !s_isBot &&
@@ -958,9 +996,11 @@ void gsJumpLoop(void) {
 }
 
 // replays/rNNN.rpl, the first free number (1..999)
+UBYTE g_pReplayFile[REPLAY_FILE_MAX];
+
 UBYTE jumpSaveReplay(const tReplay *pR) {
-	static UBYTE s_pBuf[REPLAY_FILE_MAX];
-	ULONG ulSize = replayEncode(pR, s_pBuf, sizeof(s_pBuf));
+	UBYTE *s_pBuf = g_pReplayFile;
+	ULONG ulSize = replayEncode(pR, s_pBuf, REPLAY_FILE_MAX);
 	if(!ulSize || !fileioMakeDir(REPLAY_DIR)) {
 		return 0;
 	}

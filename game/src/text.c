@@ -11,6 +11,14 @@ char *textAppend(char *p, const char *s) {
 	return p;
 }
 
+char *textAppendMax(char *p, const char *s, UWORD uwMax) {
+	while(*s && uwMax--) {
+		*p++ = *s++;
+	}
+	*p = '\0';
+	return p;
+}
+
 char *textAppendUInt(char *p, ULONG ulVal) {
 	char szTmp[11];
 	UBYTE i = 0;

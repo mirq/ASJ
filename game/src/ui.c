@@ -69,6 +69,13 @@ void uiDestroy(void) {
 
 void uiLoad(void) {
 	systemSetDmaBit(DMAB_SPRITE, 0); // the jump's sprites have no pointers here
+	// with the DMA off a sprite keeps showing its last data word on every
+	// line (a vertical stripe): clear the data and park the sprites
+	for(UBYTE i = 0; i < 8; ++i) {
+		g_pCustom->spr[i].ctl = 0;
+		g_pCustom->spr[i].dataa = 0;
+		g_pCustom->spr[i].datab = 0;
+	}
 	viewLoad(s_pView);
 	uiInputReset();
 }

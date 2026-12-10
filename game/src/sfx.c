@@ -1,5 +1,6 @@
 /* ASJ - sound effects */
 #include "sfx.h"
+#include "game.h"
 #include <ace/managers/ptplayer.h>
 #include <ace/managers/system.h>
 #include <ace/utils/custom.h>
@@ -30,7 +31,12 @@ void sfxCreate(void) {
 		for(const char *s = s_pNames[i]; *s; ++s) *p++ = *s;
 		for(const char *s = ".sfx"; *s; ++s) *p++ = *s;
 		*p = '\0';
-		s_pSfx[i] = diskFileExists(szPath) ? ptplayerSfxCreateFromPath(szPath, 0) : 0;
+		// chip-only machines: the jingles and the biggest crowd / fall
+		// samples (~110 KB) stay on disk - the jump view needs the room
+		UBYTE isBig = (i >= SFX_JINGLE_TITLE && i <= SFX_JINGLE_PODIUM) ||
+			i == SFX_CHEER_BIG || i == SFX_GASP || i == SFX_FALL;
+		s_pSfx[i] = (diskFileExists(szPath) && !(isBig && g_isLowMem)) ?
+			ptplayerSfxCreateFromPath(szPath, 0) : 0;
 	}
 	s_isCreated = 1;
 	s_isLoops = 0;
@@ -57,6 +63,9 @@ static UBYTE scaled(UBYTE ubVolume) {
 }
 
 void sfxPlayVol(tSfxId eId, UBYTE ubVolume) {
+	if(eId == SFX_CHEER_BIG && s_isCreated && !s_pSfx[eId]) {
+		eId = SFX_CHEER;   // low memory: the small crowd instead
+	}
 	if(!s_isCreated || eId >= SFX_LOOP_WIND || !s_pSfx[eId] || !s_ubMaster) {
 		return;
 	}
